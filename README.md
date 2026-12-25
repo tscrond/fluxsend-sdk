@@ -129,7 +129,7 @@ version, while delete is permanent.
 | Operation coverage and compatibility | [Operations & versions](https://docs.fluxsend.app/sdks/go/operations-versions/) |
 | Generated API reference | [docs.fluxsend.app/api](https://docs.fluxsend.app/api/) |
 
-The SDK covers all 73 operations in the FluxSend CLI API contract: 70
+The SDK covers all 79 operations in the FluxSend CLI API contract: 76
 API-key-backed operations and 3 public sharing operations.
 
 ## Development

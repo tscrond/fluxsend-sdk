@@ -189,6 +189,18 @@ func EditFileNote(ctx context.Context, c *Client, checksum string, fileName stri
 	return c.Do(ctx, Call{Method: http.MethodPut, Path: "/api/files/" + escapePath(checksum) + "/note", Query: query, Body: body})
 }
 
+// ListPersonalVersionOperations calls GET /api/files/{file_id}/version-operations (List personal file version operations).
+func ListPersonalVersionOperations(ctx context.Context, c *Client, fileID int, limit int, cursor string) (*Result, error) {
+	query := url.Values{}
+	if limit > 0 {
+		query.Set("limit", strconv.Itoa(limit))
+	}
+	if cursor != "" {
+		query.Set("cursor", cursor)
+	}
+	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/files/" + strconv.Itoa(fileID) + "/version-operations", Query: query, Body: nil})
+}
+
 // ListPersonalFileVersions calls GET /api/files/{file_id}/versions (List personal file versions).
 func ListPersonalFileVersions(ctx context.Context, c *Client, fileID int, limit int, cursor string) (*Result, error) {
 	query := url.Values{}
@@ -211,6 +223,13 @@ func DeletePersonalFileVersion(ctx context.Context, c *Client, fileID int, versi
 func GetPersonalFileVersion(ctx context.Context, c *Client, fileID int, versionID string) (*Result, error) {
 	var query url.Values
 	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/files/" + strconv.Itoa(fileID) + "/versions/" + escapePath(versionID), Query: query, Body: nil})
+}
+
+// UpdatePersonalFileVersionComment calls PATCH /api/files/{file_id}/versions/{version_id} (Update personal file version comment).
+// Body schema: #/definitions/api.UpdateFileVersionCommentRequest.
+func UpdatePersonalFileVersionComment(ctx context.Context, c *Client, fileID int, versionID string, body UpdateFileVersionCommentRequest) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodPatch, Path: "/api/files/" + strconv.Itoa(fileID) + "/versions/" + escapePath(versionID), Query: query, Body: body})
 }
 
 // DownloadPersonalFileVersion calls GET /api/files/{file_id}/versions/{version_id}/download (Download personal file version).
@@ -495,6 +514,18 @@ func UploadWorkspaceFileMultipartPart(ctx context.Context, c *Client, workspaceI
 	return c.Do(ctx, Call{Method: http.MethodPost, Path: "/api/workspaces/" + escapePath(workspaceID) + "/files/uploads/" + escapePath(uploadID) + "/parts/" + strconv.Itoa(partID), Query: query, Body: contents, ContentType: "application/octet-stream", ContentLength: contentLength})
 }
 
+// ListWorkspaceVersionOperations calls GET /api/workspaces/{workspace_id}/files/{file_id}/version-operations (List workspace file version operations).
+func ListWorkspaceVersionOperations(ctx context.Context, c *Client, workspaceID string, fileID string, limit int, cursor string) (*Result, error) {
+	query := url.Values{}
+	if limit > 0 {
+		query.Set("limit", strconv.Itoa(limit))
+	}
+	if cursor != "" {
+		query.Set("cursor", cursor)
+	}
+	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/workspaces/" + escapePath(workspaceID) + "/files/" + escapePath(fileID) + "/version-operations", Query: query, Body: nil})
+}
+
 // ListWorkspaceFileVersions calls GET /api/workspaces/{workspace_id}/files/{file_id}/versions (List workspace file versions).
 func ListWorkspaceFileVersions(ctx context.Context, c *Client, workspaceID string, fileID string, limit int, cursor string) (*Result, error) {
 	query := url.Values{}
@@ -519,6 +550,13 @@ func GetWorkspaceFileVersion(ctx context.Context, c *Client, workspaceID string,
 	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/workspaces/" + escapePath(workspaceID) + "/files/" + escapePath(fileID) + "/versions/" + escapePath(versionID), Query: query, Body: nil})
 }
 
+// UpdateWorkspaceFileVersionComment calls PATCH /api/workspaces/{workspace_id}/files/{file_id}/versions/{version_id} (Update workspace file version comment).
+// Body schema: #/definitions/api.UpdateFileVersionCommentRequest.
+func UpdateWorkspaceFileVersionComment(ctx context.Context, c *Client, workspaceID string, fileID string, versionID string, body UpdateFileVersionCommentRequest) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodPatch, Path: "/api/workspaces/" + escapePath(workspaceID) + "/files/" + escapePath(fileID) + "/versions/" + escapePath(versionID), Query: query, Body: body})
+}
+
 // DownloadWorkspaceFileVersion calls GET /api/workspaces/{workspace_id}/files/{file_id}/versions/{version_id}/download (Download workspace file version).
 func DownloadWorkspaceFileVersion(ctx context.Context, c *Client, workspaceID string, fileID string, versionID string, mode string) (*Result, error) {
 	query := url.Values{}
@@ -539,4 +577,17 @@ func RestoreWorkspaceFileVersion(ctx context.Context, c *Client, workspaceID str
 func GetWorkspaceQuota(ctx context.Context, c *Client, workspaceID string) (*Result, error) {
 	var query url.Values
 	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/workspaces/" + escapePath(workspaceID) + "/quota", Query: query, Body: nil})
+}
+
+// GetWorkspaceRetention calls GET /api/workspaces/{workspace_id}/retention (Get workspace version retention).
+func GetWorkspaceRetention(ctx context.Context, c *Client, workspaceID string) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/workspaces/" + escapePath(workspaceID) + "/retention", Query: query, Body: nil})
+}
+
+// UpdateWorkspaceRetention calls PATCH /api/workspaces/{workspace_id}/retention (Update workspace version retention).
+// Body schema: #/definitions/api.WorkspaceRetentionUpdateRequest.
+func UpdateWorkspaceRetention(ctx context.Context, c *Client, workspaceID string, body WorkspaceRetentionUpdateRequest) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodPatch, Path: "/api/workspaces/" + escapePath(workspaceID) + "/retention", Query: query, Body: body})
 }

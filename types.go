@@ -237,6 +237,12 @@ type UnseenSharesResponseData struct {
 	Count int64 `json:"count,omitempty"`
 }
 
+// UpdateFileVersionCommentRequest is generated from api.UpdateFileVersionCommentRequest.
+type UpdateFileVersionCommentRequest struct {
+	Comment                  string `json:"comment"`
+	ExpectedCurrentVersionID string `json:"expected_current_version_id,omitempty"`
+}
+
 // UserBucketResponseData is generated from api.UserBucketResponseData.
 type UserBucketResponseData struct {
 	BucketData BucketData `json:"bucket_data,omitempty"`
@@ -367,6 +373,12 @@ type WorkspaceRenameRequest struct {
 	Name        string `json:"name"`
 	Slug        string `json:"slug,omitempty"`
 	WorkspaceID string `json:"workspace_id"`
+}
+
+// WorkspaceRetentionUpdateRequest is generated from api.WorkspaceRetentionUpdateRequest.
+type WorkspaceRetentionUpdateRequest struct {
+	MaxFileVersions      *Optional[int64] `json:"max_file_versions,omitempty"`
+	VersionRetentionDays *Optional[int64] `json:"version_retention_days,omitempty"`
 }
 
 // BucketData is generated from mappings.BucketData.
@@ -511,6 +523,31 @@ type UserInviteResult struct {
 	WorkspaceSlug string `json:"workspace_slug,omitempty"`
 }
 
+// VersionOperationPage is generated from service.VersionOperationPage.
+type VersionOperationPage struct {
+	NextCursor string                `json:"next_cursor,omitempty"`
+	Operations []VersionOperationRow `json:"operations,omitempty"`
+}
+
+// VersionOperationRow is generated from service.VersionOperationRow.
+type VersionOperationRow struct {
+	Action              string         `json:"action,omitempty"`
+	ActorDisplay        string         `json:"actor_display,omitempty"`
+	ActorID             string         `json:"actor_id,omitempty"`
+	ActorKind           string         `json:"actor_kind,omitempty"`
+	CorrelationID       string         `json:"correlation_id,omitempty"`
+	CreatedAt           string         `json:"created_at,omitempty"`
+	Detail              map[string]any `json:"detail,omitempty"`
+	ID                  string         `json:"id,omitempty"`
+	Outcome             string         `json:"outcome,omitempty"`
+	Reason              string         `json:"reason,omitempty"`
+	ResultVersionID     string         `json:"result_version_id,omitempty"`
+	ResultVersionNumber int64          `json:"result_version_number,omitempty"`
+	Source              string         `json:"source,omitempty"`
+	SourceVersionID     string         `json:"source_version_id,omitempty"`
+	SourceVersionNumber int64          `json:"source_version_number,omitempty"`
+}
+
 // WorkspaceFileResult is generated from service.WorkspaceFileResult.
 type WorkspaceFileResult struct {
 	CreatedAt   string `json:"created_at,omitempty"`
@@ -586,6 +623,24 @@ type WorkspaceResult struct {
 	Role        string `json:"role,omitempty"`
 	Slug        string `json:"slug,omitempty"`
 	WorkspaceID string `json:"workspace_id,omitempty"`
+}
+
+// WorkspaceRetentionResult is generated from service.WorkspaceRetentionResult.
+type WorkspaceRetentionResult struct {
+	MaxFileVersions                      *int64  `json:"max_file_versions,omitempty"`
+	MaxFileVersionsOverride              *int64  `json:"max_file_versions_override,omitempty"`
+	MaxFileVersionsOverrideEligible      bool    `json:"max_file_versions_override_eligible,omitempty"`
+	MaxFileVersionsSource                string  `json:"max_file_versions_source,omitempty"`
+	NextEvaluation                       string  `json:"next_evaluation,omitempty"`
+	PlanMaxFileVersions                  *int64  `json:"plan_max_file_versions,omitempty"`
+	PlanVersionRetentionDays             *int64  `json:"plan_version_retention_days,omitempty"`
+	UpdatedAt                            *string `json:"updated_at,omitempty"`
+	UpdatedBy                            *string `json:"updated_by,omitempty"`
+	VersionRetentionDays                 *int64  `json:"version_retention_days,omitempty"`
+	VersionRetentionDaysOverride         *int64  `json:"version_retention_days_override,omitempty"`
+	VersionRetentionDaysOverrideEligible bool    `json:"version_retention_days_override_eligible,omitempty"`
+	VersionRetentionDaysSource           string  `json:"version_retention_days_source,omitempty"`
+	WorkspaceID                          string  `json:"workspace_id,omitempty"`
 }
 
 // AuthorizedUserWithPlan is generated from userdata.AuthorizedUserWithPlan.

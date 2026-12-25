@@ -262,6 +262,64 @@ func TestDeleteFileVersionReturnsDeletedID(t *testing.T) {
 	}
 }
 
+func TestCommentUpdateCanClearAndRetentionDistinguishesInheritance(t *testing.T) {
+	bodies := make(chan map[string]any, 4)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body map[string]any
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Errorf("decode body: %v", err)
+			return
+		}
+		bodies <- body
+		switch r.URL.Path {
+		case "/api/files/42/versions/version-1":
+			io.WriteString(w, `{"status":200,"response":{"id":"version-1","comment":""}}`)
+		case "/api/workspaces/ws/retention":
+			io.WriteString(w, `{"status":200,"response":{"max_file_versions":null,"version_retention_days":30}}`)
+		default:
+			t.Errorf("path = %q", r.URL.Path)
+		}
+	}))
+	defer server.Close()
+	client := mustTestClient(t, server, "key")
+
+	if _, err := client.UpdatePersonalFileVersionComment(context.Background(), 42, "version-1", UpdateFileVersionCommentRequest{}); err != nil {
+		t.Fatal(err)
+	}
+	if body := <-bodies; body["comment"] != "" {
+		t.Fatalf("clear-comment body = %#v", body)
+	}
+
+	if _, err := client.UpdateWorkspaceRetention(context.Background(), "ws", WorkspaceRetentionUpdateRequest{}); err != nil {
+		t.Fatal(err)
+	}
+	if body := <-bodies; len(body) != 0 {
+		t.Fatalf("omitted-retention body = %#v", body)
+	}
+
+	result, err := client.UpdateWorkspaceRetention(context.Background(), "ws", WorkspaceRetentionUpdateRequest{
+		MaxFileVersions: OptionalNull[int64](),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if body := <-bodies; len(body) != 1 || body["max_file_versions"] != nil {
+		t.Fatalf("inherit-retention body = %#v", body)
+	}
+	if result.MaxFileVersions != nil || result.VersionRetentionDays == nil || *result.VersionRetentionDays != 30 {
+		t.Fatalf("retention result = %+v", result)
+	}
+
+	if _, err := client.UpdateWorkspaceRetention(context.Background(), "ws", WorkspaceRetentionUpdateRequest{
+		MaxFileVersions: OptionalValue[int64](25),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if body := <-bodies; body["max_file_versions"] != float64(25) {
+		t.Fatalf("bounded-retention body = %#v", body)
+	}
+}
+
 func TestShareCreationSendsOptionalPinnedVersion(t *testing.T) {
 	requests := 0
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

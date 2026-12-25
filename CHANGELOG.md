@@ -4,7 +4,7 @@
 
 ### Added
 
-- Go client for all 73 operations in the FluxSend CLI OpenAPI contract.
+- Go client for all 79 operations in the FluxSend CLI OpenAPI contract.
 - Typed request and response models generated from the backend specification.
 - API-key authentication with typed validation, authorization, rate-limit, quota, and server errors.
 - Safe retries for idempotent requests with `Retry-After` support.
@@ -33,6 +33,7 @@ Files, folders, and sharing:
 - `CompletePersonalFileMultipartUpload`, `AbortPersonalFileMultipartUpload`
 - `ListPersonalFileVersions`, `GetPersonalFileVersion`, `DownloadPersonalFileVersion`
 - `RestorePersonalFileVersion`, `DeletePersonalFileVersion`
+- `UpdatePersonalFileVersionComment`, `ListPersonalVersionOperations`
 
 Users:
 
@@ -48,10 +49,12 @@ Workspaces:
 - `CreateWorkspaceFolder`, `MoveWorkspaceFolder`, `DeleteWorkspaceFolder`
 - `MoveWorkspaceFile`, `DeleteWorkspaceFile`, `GetWorkspaceFileTree`
 - `UploadWorkspaceFile`, `DownloadWorkspaceFile`, `GetWorkspaceQuota`
+- `GetWorkspaceRetention`, `UpdateWorkspaceRetention`
 - `InitializeWorkspaceFileMultipartUpload`, `UploadWorkspaceFileMultipartPart`
 - `CompleteWorkspaceFileMultipartUpload`, `AbortWorkspaceFileMultipartUpload`
 - `ListWorkspaceFileVersions`, `GetWorkspaceFileVersion`, `DownloadWorkspaceFileVersion`
 - `RestoreWorkspaceFileVersion`, `DeleteWorkspaceFileVersion`
+- `UpdateWorkspaceFileVersionComment`, `ListWorkspaceVersionOperations`
 
 Version-history additions:
 
@@ -59,6 +62,9 @@ Version-history additions:
 - Restore accepts `ExpectedCurrentVersionID` for optimistic concurrency.
 - Version downloads stream through `*Download` without exposing storage keys.
 - Restore and irreversible delete are never auto-retried.
+- Version comments expose the backend's optimistic concurrency token.
+- Operation history preserves opaque pagination cursors.
+- Workspace retention updates distinguish omitted fields from null inheritance.
 - Quick and targeted shares accept an optional immutable `VersionID`.
 - Quota failures unwrap to `ErrQuotaExceeded` while remaining compatible with
   callers that classify all HTTP 429 responses as `ErrRateLimit`.

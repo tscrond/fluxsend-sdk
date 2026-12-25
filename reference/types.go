@@ -77,6 +77,12 @@ type ShareRequest struct {
 	VersionID string   `json:"version_id,omitempty"`
 }
 
+// UpdateFileVersionCommentRequest is generated from api.UpdateFileVersionCommentRequest.
+type UpdateFileVersionCommentRequest struct {
+	Comment                  string `json:"comment"`
+	ExpectedCurrentVersionID string `json:"expected_current_version_id,omitempty"`
+}
+
 // WorkspaceAPIKeyCreateRequest is generated from api.WorkspaceAPIKeyCreateRequest.
 type WorkspaceAPIKeyCreateRequest struct {
 	Description string   `json:"description,omitempty"`
@@ -126,4 +132,10 @@ type WorkspaceRenameRequest struct {
 	Name        string `json:"name"`
 	Slug        string `json:"slug,omitempty"`
 	WorkspaceID string `json:"workspace_id"`
+}
+
+// WorkspaceRetentionUpdateRequest is generated from api.WorkspaceRetentionUpdateRequest.
+type WorkspaceRetentionUpdateRequest struct {
+	MaxFileVersions      *Optional[int64] `json:"max_file_versions,omitempty"`
+	VersionRetentionDays *Optional[int64] `json:"version_retention_days,omitempty"`
 }
