@@ -14,6 +14,8 @@ func TestReadCLIRoutesPrefixesAPIPath(t *testing.T) {
 r.Handle("/files/upload", handler)
 r.Get("/files/{checksum}/note", handler)
 r.Delete("/folders", handler)
+r.Method(http.MethodGet, "/files/{file_id}/versions/{version_id}", handler)
+r.Method(http.MethodDelete, "/files/{file_id}/versions/{version_id}", handler)
 `
 	if err := os.WriteFile(path, []byte(source), 0o644); err != nil {
 		t.Fatal(err)
@@ -23,7 +25,7 @@ r.Delete("/folders", handler)
 		t.Fatal(err)
 	}
 	got := strings.Join(routes, ",")
-	want := "/api/files/upload,/api/files/{checksum}/note,/api/folders"
+	want := "/api/files/upload,/api/files/{checksum}/note,/api/files/{file_id}/versions/{version_id},/api/files/{file_id}/versions/{version_id},/api/folders"
 	if got != want {
 		t.Fatalf("routes = %q, want %q", got, want)
 	}
@@ -33,6 +35,23 @@ func TestCompareRoutesReportsCountMismatch(t *testing.T) {
 	err := compareRoutes([]string{"/api/a"}, []string{"/api/a", "/api/b"})
 	if err == nil || !strings.Contains(err.Error(), "route count differs") {
 		t.Fatalf("error = %v", err)
+	}
+}
+
+func TestWithoutSessionOnlyRoutesExcludesTargetedWorkspaceRoutes(t *testing.T) {
+	routes := []string{
+		"/api/workspace-d/private/{token}",
+		"/api/workspace-d/{token}",
+		"/api/workspace-shares/targeted/info/{token}",
+		"/api/workspace-shares/info/{token}",
+		"/api/workspace-shares/targeted/resolve/{token}",
+		"/api/workspace-shares/resolve/{token}",
+	}
+
+	got := strings.Join(withoutSessionOnlyRoutes(routes), ",")
+	want := "/api/workspace-d/{token},/api/workspace-shares/info/{token},/api/workspace-shares/resolve/{token}"
+	if got != want {
+		t.Fatalf("routes = %q, want %q", got, want)
 	}
 }
 

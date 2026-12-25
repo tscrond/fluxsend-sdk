@@ -4,9 +4,9 @@
 
 ### Added
 
-- Go client for all 63 operations in the FluxSend CLI OpenAPI contract.
+- Go client for all 90 operations in the FluxSend CLI OpenAPI contract.
 - Typed request and response models generated from the backend specification.
-- API-key authentication with typed validation, authorization, rate-limit, and server errors.
+- API-key authentication with typed validation, authorization, rate-limit, quota, and server errors.
 - Safe retries for idempotent requests with `Retry-After` support.
 - Streaming direct uploads and downloads.
 - Concurrent chunked uploads for personal and workspace files with progress and abort cleanup.
@@ -31,6 +31,10 @@ Files, folders, and sharing:
 - `ListOutgoingShares`, `GetPublicShareInfo`, `ResolvePublicShare`
 - `InitializePersonalFileMultipartUpload`, `UploadPersonalFileMultipartPart`
 - `CompletePersonalFileMultipartUpload`, `AbortPersonalFileMultipartUpload`
+- `ListPersonalFileVersions`, `GetPersonalFileVersion`, `DownloadPersonalFileVersion`
+- `RestorePersonalFileVersion`, `DeletePersonalFileVersion`
+- `UpdatePersonalFileVersionComment`, `ListPersonalVersionOperations`
+- `GetPersonalFileRetention`, `UpdatePersonalFileRetention`
 
 Users:
 
@@ -46,8 +50,32 @@ Workspaces:
 - `CreateWorkspaceFolder`, `MoveWorkspaceFolder`, `DeleteWorkspaceFolder`
 - `MoveWorkspaceFile`, `DeleteWorkspaceFile`, `GetWorkspaceFileTree`
 - `UploadWorkspaceFile`, `DownloadWorkspaceFile`, `GetWorkspaceQuota`
+- `GetWorkspaceRetention`, `UpdateWorkspaceRetention`
+- `GetWorkspaceFileRetention`, `UpdateWorkspaceFileRetention`
+- `ChangeMemberSharePermission`, `CreateWorkspaceShare`, `ListWorkspaceShares`
+- `RevokeWorkspaceShare`
 - `InitializeWorkspaceFileMultipartUpload`, `UploadWorkspaceFileMultipartPart`
 - `CompleteWorkspaceFileMultipartUpload`, `AbortWorkspaceFileMultipartUpload`
+- `ListWorkspaceFileVersions`, `GetWorkspaceFileVersion`, `DownloadWorkspaceFileVersion`
+- `RestoreWorkspaceFileVersion`, `DeleteWorkspaceFileVersion`
+- `UpdateWorkspaceFileVersionComment`, `ListWorkspaceVersionOperations`
+
+Version-history additions:
+
+- Pagination preserves the backend's opaque cursor without interpreting it.
+- Restore accepts `ExpectedCurrentVersionID` for optimistic concurrency.
+- Version downloads stream through `*Download` without exposing storage keys.
+- Restore and irreversible delete are never auto-retried.
+- Version comments expose the backend's optimistic concurrency token.
+- Operation history preserves opaque pagination cursors.
+- Workspace retention updates distinguish omitted fields from null inheritance.
+- Per-file retention updates distinguish omitted fields from null inheritance,
+  and workspace share models preserve nullable overrides, pins, and revocations.
+- Workspace shares cover current and pinned targets, public info/resolution and
+  streaming download, plus workspace/member-scoped API-key operations.
+- Quick and targeted shares accept an optional immutable `VersionID`.
+- Quota failures unwrap to `ErrQuotaExceeded` while remaining compatible with
+  callers that classify all HTTP 429 responses as `ErrRateLimit`.
 
 ### Known limits
 

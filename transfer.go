@@ -7,6 +7,7 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/url"
+	"strconv"
 )
 
 // UploadFileRequest streams one file to personal storage.
@@ -96,6 +97,11 @@ func (c *Client) DownloadPublicShare(ctx context.Context, token, mode string) (*
 	return c.download(ctx, "/api/d/"+url.PathEscape(token), mode, false)
 }
 
+// DownloadPublicWorkspaceShare opens a streaming public workspace-share download.
+func (c *Client) DownloadPublicWorkspaceShare(ctx context.Context, token, mode string) (*Download, error) {
+	return c.download(ctx, "/api/workspace-d/"+url.PathEscape(token), mode, false)
+}
+
 // DownloadWorkspaceFile opens a streaming workspace-file download.
 func (c *Client) DownloadWorkspaceFile(ctx context.Context, workspaceID, fileID, mode string) (*Download, error) {
 	query := url.Values{"file_id": {fileID}}
@@ -105,6 +111,38 @@ func (c *Client) DownloadWorkspaceFile(ctx context.Context, workspaceID, fileID,
 	return c.doStream(ctx, request{
 		method:       http.MethodGet,
 		path:         "/api/workspaces/" + url.PathEscape(workspaceID) + "/files/download",
+		query:        query,
+		requiresAuth: true,
+		retryable:    true,
+	})
+}
+
+// DownloadPersonalFileVersion opens a streaming download of one retained personal-file version.
+func (c *Client) DownloadPersonalFileVersion(ctx context.Context, fileID int, versionID, mode string) (*Download, error) {
+	query := url.Values{}
+	if mode != "" {
+		query.Set("mode", mode)
+	}
+	return c.doStream(ctx, request{
+		method:       http.MethodGet,
+		path:         "/api/files/" + strconv.Itoa(fileID) + "/versions/" + url.PathEscape(versionID) + "/download",
+		query:        query,
+		requiresAuth: true,
+		retryable:    true,
+	})
+}
+
+// DownloadWorkspaceFileVersion opens a streaming download of one retained workspace-file version.
+func (c *Client) DownloadWorkspaceFileVersion(ctx context.Context, workspaceID, fileID, versionID, mode string) (*Download, error) {
+	query := url.Values{}
+	if mode != "" {
+		query.Set("mode", mode)
+	}
+	return c.doStream(ctx, request{
+		method: http.MethodGet,
+		path: "/api/workspaces/" + url.PathEscape(workspaceID) +
+			"/files/" + url.PathEscape(fileID) +
+			"/versions/" + url.PathEscape(versionID) + "/download",
 		query:        query,
 		requiresAuth: true,
 		retryable:    true,

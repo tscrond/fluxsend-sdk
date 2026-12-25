@@ -80,7 +80,7 @@ func TestRenderRequestTypesPreservesRequiredAndOptionalFields(t *testing.T) {
 		},
 	}
 
-	source, err := renderRequestTypes("test", []string{"api.MoveRequest"}, definitions)
+	source, err := renderRequestTypes("test", []string{"api.MoveRequest"}, definitions, map[string]bool{"api.MoveRequest": true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -93,6 +93,33 @@ func TestRenderRequestTypesPreservesRequiredAndOptionalFields(t *testing.T) {
 		if !strings.Contains(rendered, expected) {
 			t.Fatalf("generated types missing %q:\n%s", expected, rendered)
 		}
+	}
+}
+
+func TestRenderRequestTypesPreservesNullablePresence(t *testing.T) {
+	definitions := map[string]schema{
+		"api.Retention": {
+			Type: "object",
+			Properties: map[string]schema{
+				"limit": {Type: "integer", Nullable: true},
+			},
+		},
+	}
+
+	request, err := renderRequestTypes("test", []string{"api.Retention"}, definitions, map[string]bool{"api.Retention": true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(request), "Limit *Optional[int64]") {
+		t.Fatalf("request nullable field was not optional:\n%s", request)
+	}
+
+	response, err := renderRequestTypes("test", []string{"api.Retention"}, definitions, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(response), "Limit *int64") {
+		t.Fatalf("response nullable field was not a pointer:\n%s", response)
 	}
 }
 
@@ -139,5 +166,30 @@ func TestStableOperationNamesSurviveSummaryChanges(t *testing.T) {
 	}
 	if got := names[operationKey(operations[0])]; got != "CreateWorkspace" {
 		t.Fatalf("name = %q, want CreateWorkspace", got)
+	}
+}
+
+func TestCollectOperationsExcludesSessionOnlyWorkspaceTargetedRoutes(t *testing.T) {
+	document := spec{Paths: map[string]map[string]operation{
+		"/api/workspace-shares/targeted/resolve/{token}": {"post": {Summary: "session only"}},
+		"/api/workspace-shares/resolve/{token}":          {"post": {Summary: "public"}},
+	}}
+
+	operations := collectOperations(document)
+	if len(operations) != 1 || operations[0].Path != "/api/workspace-shares/resolve/{token}" {
+		t.Fatalf("operations = %#v, want only the public workspace share route", operations)
+	}
+}
+
+func TestPublicOperationIncludesWorkspaceShareRoutes(t *testing.T) {
+	for _, key := range []string{
+		"GET /api/workspace-d/{token}",
+		"GET /api/workspace-shares/info/{token}",
+		"POST /api/workspace-shares/resolve/{token}",
+	} {
+		method, path, _ := strings.Cut(key, " ")
+		if !publicOperation(generatedOperation{Method: method, Path: path}) {
+			t.Fatalf("%s should not require authentication", key)
+		}
 	}
 }

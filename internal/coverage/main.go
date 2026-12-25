@@ -14,12 +14,23 @@ import (
 )
 
 var (
-	routePattern = regexp.MustCompile(`r\.(Handle|Get|Put|Post|Patch|Delete)\("([^"]+)"`)
-	httpMethods  = map[string]bool{"get": true, "post": true, "put": true, "patch": true, "delete": true, "head": true, "options": true}
-	publicPaths  = map[string]bool{
-		"/api/d/{token}":             true,
-		"/api/share/info/{token}":    true,
-		"/api/share/resolve/{token}": true,
+	routePattern       = regexp.MustCompile(`r\.(Handle|Get|Put|Post|Patch|Delete)\("([^"]+)"`)
+	methodRoutePattern = regexp.MustCompile(`r\.Method\(http\.Method(Get|Head|Options|Put|Post|Patch|Delete), "([^"]+)"`)
+	httpMethods        = map[string]bool{"get": true, "post": true, "put": true, "patch": true, "delete": true, "head": true, "options": true}
+	publicPaths        = map[string]bool{
+		"/api/d/{token}":                        true,
+		"/api/share/info/{token}":               true,
+		"/api/share/resolve/{token}":            true,
+		"/api/workspace-d/{token}":              true,
+		"/api/workspace-shares/info/{token}":    true,
+		"/api/workspace-shares/resolve/{token}": true,
+	}
+	// shortcut: these routes require session auth and have no CLI API-key route;
+	// remove them from this set when the CLI server exposes them.
+	sessionOnlyPaths = map[string]bool{
+		"/api/workspace-d/private/{token}":               true,
+		"/api/workspace-shares/targeted/info/{token}":    true,
+		"/api/workspace-shares/targeted/resolve/{token}": true,
 	}
 )
 
@@ -40,7 +51,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	specRoutes := swaggerRoutes(document)
+	specRoutes := withoutSessionOnlyRoutes(swaggerRoutes(document))
 	cliRoutes, err := readCLIRoutes(*backendPath + "/internal/api/cli.go")
 	if err != nil {
 		log.Fatal(err)
@@ -72,6 +83,16 @@ func main() {
 	)
 }
 
+func withoutSessionOnlyRoutes(routes []string) []string {
+	filtered := make([]string, 0, len(routes))
+	for _, route := range routes {
+		if !sessionOnlyPaths[route] {
+			filtered = append(filtered, route)
+		}
+	}
+	return filtered
+}
+
 func readSwagger(path string) (swagger, error) {
 	raw, err := os.ReadFile(path)
 	if err != nil {
@@ -93,6 +114,9 @@ func readCLIRoutes(path string) ([]string, error) {
 	for _, match := range routePattern.FindAllStringSubmatch(string(raw), -1) {
 		routes = append(routes, "/api"+match[2])
 	}
+	for _, match := range methodRoutePattern.FindAllStringSubmatch(string(raw), -1) {
+		routes = append(routes, "/api"+match[2])
+	}
 	sort.Strings(routes)
 	return routes, nil
 }
@@ -112,6 +136,9 @@ func readNames(path string) (map[string]string, error) {
 func swaggerRoutes(document swagger) []string {
 	var routes []string
 	for path, operations := range document.Paths {
+		if sessionOnlyPaths[path] {
+			continue
+		}
 		for method := range operations {
 			if httpMethods[strings.ToLower(method)] {
 				routes = append(routes, path)
@@ -145,6 +172,9 @@ func validateNames(document swagger, names map[string]string) error {
 	}
 
 	for path, operations := range document.Paths {
+		if sessionOnlyPaths[path] {
+			continue
+		}
 		for method := range operations {
 			if !httpMethods[strings.ToLower(method)] {
 				continue

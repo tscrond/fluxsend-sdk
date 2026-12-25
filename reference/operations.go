@@ -189,6 +189,78 @@ func EditFileNote(ctx context.Context, c *Client, checksum string, fileName stri
 	return c.Do(ctx, Call{Method: http.MethodPut, Path: "/api/files/" + escapePath(checksum) + "/note", Query: query, Body: body})
 }
 
+// GetPersonalFileRetention calls GET /api/files/{file_id}/retention (Get personal file version retention).
+func GetPersonalFileRetention(ctx context.Context, c *Client, fileID int) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/files/" + strconv.Itoa(fileID) + "/retention", Query: query, Body: nil})
+}
+
+// UpdatePersonalFileRetention calls PATCH /api/files/{file_id}/retention (Update personal file version retention).
+// Body schema: #/definitions/api.FileRetentionUpdateRequest.
+func UpdatePersonalFileRetention(ctx context.Context, c *Client, fileID int, body FileRetentionUpdateRequest) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodPatch, Path: "/api/files/" + strconv.Itoa(fileID) + "/retention", Query: query, Body: body})
+}
+
+// ListPersonalVersionOperations calls GET /api/files/{file_id}/version-operations (List personal file version operations).
+func ListPersonalVersionOperations(ctx context.Context, c *Client, fileID int, limit int, cursor string) (*Result, error) {
+	query := url.Values{}
+	if limit > 0 {
+		query.Set("limit", strconv.Itoa(limit))
+	}
+	if cursor != "" {
+		query.Set("cursor", cursor)
+	}
+	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/files/" + strconv.Itoa(fileID) + "/version-operations", Query: query, Body: nil})
+}
+
+// ListPersonalFileVersions calls GET /api/files/{file_id}/versions (List personal file versions).
+func ListPersonalFileVersions(ctx context.Context, c *Client, fileID int, limit int, cursor string) (*Result, error) {
+	query := url.Values{}
+	if limit > 0 {
+		query.Set("limit", strconv.Itoa(limit))
+	}
+	if cursor != "" {
+		query.Set("cursor", cursor)
+	}
+	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/files/" + strconv.Itoa(fileID) + "/versions", Query: query, Body: nil})
+}
+
+// DeletePersonalFileVersion calls DELETE /api/files/{file_id}/versions/{version_id} (Delete personal file version).
+func DeletePersonalFileVersion(ctx context.Context, c *Client, fileID int, versionID string) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodDelete, Path: "/api/files/" + strconv.Itoa(fileID) + "/versions/" + escapePath(versionID), Query: query, Body: nil})
+}
+
+// GetPersonalFileVersion calls GET /api/files/{file_id}/versions/{version_id} (Get personal file version).
+func GetPersonalFileVersion(ctx context.Context, c *Client, fileID int, versionID string) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/files/" + strconv.Itoa(fileID) + "/versions/" + escapePath(versionID), Query: query, Body: nil})
+}
+
+// UpdatePersonalFileVersionComment calls PATCH /api/files/{file_id}/versions/{version_id} (Update personal file version comment).
+// Body schema: #/definitions/api.UpdateFileVersionCommentRequest.
+func UpdatePersonalFileVersionComment(ctx context.Context, c *Client, fileID int, versionID string, body UpdateFileVersionCommentRequest) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodPatch, Path: "/api/files/" + strconv.Itoa(fileID) + "/versions/" + escapePath(versionID), Query: query, Body: body})
+}
+
+// DownloadPersonalFileVersion calls GET /api/files/{file_id}/versions/{version_id}/download (Download personal file version).
+func DownloadPersonalFileVersion(ctx context.Context, c *Client, fileID int, versionID string, mode string) (*Result, error) {
+	query := url.Values{}
+	if mode != "" {
+		query.Set("mode", mode)
+	}
+	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/files/" + strconv.Itoa(fileID) + "/versions/" + escapePath(versionID) + "/download", Query: query, Body: nil})
+}
+
+// RestorePersonalFileVersion calls POST /api/files/{file_id}/versions/{version_id}/restore (Restore personal file version).
+// Body schema: #/definitions/api.RestoreFileVersionRequest.
+func RestorePersonalFileVersion(ctx context.Context, c *Client, fileID int, versionID string, body RestoreFileVersionRequest) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodPost, Path: "/api/files/" + strconv.Itoa(fileID) + "/versions/" + escapePath(versionID) + "/restore", Query: query, Body: body})
+}
+
 // DeleteFolder calls DELETE /api/folders (Delete folder).
 func DeleteFolder(ctx context.Context, c *Client, path string, recursive bool) (*Result, error) {
 	query := url.Values{}
@@ -275,6 +347,31 @@ func GetUserStatistics(ctx context.Context, c *Client) (*Result, error) {
 	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/user/stats", Query: query, Body: nil})
 }
 
+// DownloadPublicWorkspaceShare calls GET /api/workspace-d/{token} (Download public workspace share).
+func DownloadPublicWorkspaceShare(ctx context.Context, c *Client, token string, mode string) (*Result, error) {
+	query := url.Values{}
+	if mode != "" {
+		query.Set("mode", mode)
+	}
+	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/workspace-d/" + escapePath(token), Query: query, Body: nil})
+}
+
+// GetPublicWorkspaceShareInfo calls GET /api/workspace-shares/info/{token} (Get public workspace share info).
+func GetPublicWorkspaceShareInfo(ctx context.Context, c *Client, token string) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/workspace-shares/info/" + escapePath(token), Query: query, Body: nil})
+}
+
+// ResolvePublicWorkspaceShare calls POST /api/workspace-shares/resolve/{token} (Resolve public workspace share).
+// Body schema: #/definitions/api.SharePasswordRequest.
+func ResolvePublicWorkspaceShare(ctx context.Context, c *Client, token string, mode string, body SharePasswordRequest) (*Result, error) {
+	query := url.Values{}
+	if mode != "" {
+		query.Set("mode", mode)
+	}
+	return c.Do(ctx, Call{Method: http.MethodPost, Path: "/api/workspace-shares/resolve/" + escapePath(token), Query: query, Body: body})
+}
+
 // CreateWorkspace calls POST /api/workspaces/create (Create workspace).
 // Body schema: #/definitions/api.WorkspaceCreateRequest.
 func CreateWorkspace(ctx context.Context, c *Client, body WorkspaceCreateRequest) (*Result, error) {
@@ -357,6 +454,13 @@ func RemoveWorkspaceMember(ctx context.Context, c *Client, workspaceID string, u
 func ChangeMemberRole(ctx context.Context, c *Client, body WorkspaceMemberRoleRequest) (*Result, error) {
 	var query url.Values
 	return c.Do(ctx, Call{Method: http.MethodPatch, Path: "/api/workspaces/members/role", Query: query, Body: body})
+}
+
+// ChangeMemberSharePermission calls PATCH /api/workspaces/members/share-permission (Change member share permission).
+// Body schema: #/definitions/api.WorkspaceMemberSharePermissionRequest.
+func ChangeMemberSharePermission(ctx context.Context, c *Client, body WorkspaceMemberSharePermissionRequest) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodPatch, Path: "/api/workspaces/members/share-permission", Query: query, Body: body})
 }
 
 // RenameWorkspace calls PATCH /api/workspaces/rename (Rename workspace).
@@ -455,8 +559,112 @@ func UploadWorkspaceFileMultipartPart(ctx context.Context, c *Client, workspaceI
 	return c.Do(ctx, Call{Method: http.MethodPost, Path: "/api/workspaces/" + escapePath(workspaceID) + "/files/uploads/" + escapePath(uploadID) + "/parts/" + strconv.Itoa(partID), Query: query, Body: contents, ContentType: "application/octet-stream", ContentLength: contentLength})
 }
 
+// GetWorkspaceFileRetention calls GET /api/workspaces/{workspace_id}/files/{file_id}/retention (Get workspace file version retention).
+func GetWorkspaceFileRetention(ctx context.Context, c *Client, workspaceID string, fileID string) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/workspaces/" + escapePath(workspaceID) + "/files/" + escapePath(fileID) + "/retention", Query: query, Body: nil})
+}
+
+// UpdateWorkspaceFileRetention calls PATCH /api/workspaces/{workspace_id}/files/{file_id}/retention (Update workspace file version retention).
+// Body schema: #/definitions/api.FileRetentionUpdateRequest.
+func UpdateWorkspaceFileRetention(ctx context.Context, c *Client, workspaceID string, fileID string, body FileRetentionUpdateRequest) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodPatch, Path: "/api/workspaces/" + escapePath(workspaceID) + "/files/" + escapePath(fileID) + "/retention", Query: query, Body: body})
+}
+
+// CreateWorkspaceShare calls POST /api/workspaces/{workspace_id}/files/{file_id}/shares (Create workspace share).
+// Body schema: #/definitions/api.WorkspaceShareCreateRequest.
+func CreateWorkspaceShare(ctx context.Context, c *Client, workspaceID string, fileID string, body WorkspaceShareCreateRequest) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodPost, Path: "/api/workspaces/" + escapePath(workspaceID) + "/files/" + escapePath(fileID) + "/shares", Query: query, Body: body})
+}
+
+// ListWorkspaceVersionOperations calls GET /api/workspaces/{workspace_id}/files/{file_id}/version-operations (List workspace file version operations).
+func ListWorkspaceVersionOperations(ctx context.Context, c *Client, workspaceID string, fileID string, limit int, cursor string) (*Result, error) {
+	query := url.Values{}
+	if limit > 0 {
+		query.Set("limit", strconv.Itoa(limit))
+	}
+	if cursor != "" {
+		query.Set("cursor", cursor)
+	}
+	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/workspaces/" + escapePath(workspaceID) + "/files/" + escapePath(fileID) + "/version-operations", Query: query, Body: nil})
+}
+
+// ListWorkspaceFileVersions calls GET /api/workspaces/{workspace_id}/files/{file_id}/versions (List workspace file versions).
+func ListWorkspaceFileVersions(ctx context.Context, c *Client, workspaceID string, fileID string, limit int, cursor string) (*Result, error) {
+	query := url.Values{}
+	if limit > 0 {
+		query.Set("limit", strconv.Itoa(limit))
+	}
+	if cursor != "" {
+		query.Set("cursor", cursor)
+	}
+	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/workspaces/" + escapePath(workspaceID) + "/files/" + escapePath(fileID) + "/versions", Query: query, Body: nil})
+}
+
+// DeleteWorkspaceFileVersion calls DELETE /api/workspaces/{workspace_id}/files/{file_id}/versions/{version_id} (Delete workspace file version).
+func DeleteWorkspaceFileVersion(ctx context.Context, c *Client, workspaceID string, fileID string, versionID string) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodDelete, Path: "/api/workspaces/" + escapePath(workspaceID) + "/files/" + escapePath(fileID) + "/versions/" + escapePath(versionID), Query: query, Body: nil})
+}
+
+// GetWorkspaceFileVersion calls GET /api/workspaces/{workspace_id}/files/{file_id}/versions/{version_id} (Get workspace file version).
+func GetWorkspaceFileVersion(ctx context.Context, c *Client, workspaceID string, fileID string, versionID string) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/workspaces/" + escapePath(workspaceID) + "/files/" + escapePath(fileID) + "/versions/" + escapePath(versionID), Query: query, Body: nil})
+}
+
+// UpdateWorkspaceFileVersionComment calls PATCH /api/workspaces/{workspace_id}/files/{file_id}/versions/{version_id} (Update workspace file version comment).
+// Body schema: #/definitions/api.UpdateFileVersionCommentRequest.
+func UpdateWorkspaceFileVersionComment(ctx context.Context, c *Client, workspaceID string, fileID string, versionID string, body UpdateFileVersionCommentRequest) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodPatch, Path: "/api/workspaces/" + escapePath(workspaceID) + "/files/" + escapePath(fileID) + "/versions/" + escapePath(versionID), Query: query, Body: body})
+}
+
+// DownloadWorkspaceFileVersion calls GET /api/workspaces/{workspace_id}/files/{file_id}/versions/{version_id}/download (Download workspace file version).
+func DownloadWorkspaceFileVersion(ctx context.Context, c *Client, workspaceID string, fileID string, versionID string, mode string) (*Result, error) {
+	query := url.Values{}
+	if mode != "" {
+		query.Set("mode", mode)
+	}
+	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/workspaces/" + escapePath(workspaceID) + "/files/" + escapePath(fileID) + "/versions/" + escapePath(versionID) + "/download", Query: query, Body: nil})
+}
+
+// RestoreWorkspaceFileVersion calls POST /api/workspaces/{workspace_id}/files/{file_id}/versions/{version_id}/restore (Restore workspace file version).
+// Body schema: #/definitions/api.RestoreFileVersionRequest.
+func RestoreWorkspaceFileVersion(ctx context.Context, c *Client, workspaceID string, fileID string, versionID string, body RestoreFileVersionRequest) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodPost, Path: "/api/workspaces/" + escapePath(workspaceID) + "/files/" + escapePath(fileID) + "/versions/" + escapePath(versionID) + "/restore", Query: query, Body: body})
+}
+
 // GetWorkspaceQuota calls GET /api/workspaces/{workspace_id}/quota (Get workspace quota).
 func GetWorkspaceQuota(ctx context.Context, c *Client, workspaceID string) (*Result, error) {
 	var query url.Values
 	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/workspaces/" + escapePath(workspaceID) + "/quota", Query: query, Body: nil})
+}
+
+// GetWorkspaceRetention calls GET /api/workspaces/{workspace_id}/retention (Get workspace version retention).
+func GetWorkspaceRetention(ctx context.Context, c *Client, workspaceID string) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/workspaces/" + escapePath(workspaceID) + "/retention", Query: query, Body: nil})
+}
+
+// UpdateWorkspaceRetention calls PATCH /api/workspaces/{workspace_id}/retention (Update workspace version retention).
+// Body schema: #/definitions/api.WorkspaceRetentionUpdateRequest.
+func UpdateWorkspaceRetention(ctx context.Context, c *Client, workspaceID string, body WorkspaceRetentionUpdateRequest) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodPatch, Path: "/api/workspaces/" + escapePath(workspaceID) + "/retention", Query: query, Body: body})
+}
+
+// ListWorkspaceShares calls GET /api/workspaces/{workspace_id}/shares (List workspace shares).
+func ListWorkspaceShares(ctx context.Context, c *Client, workspaceID string) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/workspaces/" + escapePath(workspaceID) + "/shares", Query: query, Body: nil})
+}
+
+// RevokeWorkspaceShare calls POST /api/workspaces/{workspace_id}/shares/{share_id}/revoke (Revoke workspace share).
+func RevokeWorkspaceShare(ctx context.Context, c *Client, workspaceID string, shareID string) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodPost, Path: "/api/workspaces/" + escapePath(workspaceID) + "/shares/" + escapePath(shareID) + "/revoke", Query: query, Body: nil})
 }
