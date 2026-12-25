@@ -3,6 +3,7 @@ package fluxsend_test
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -234,6 +235,83 @@ func ExampleClient_DownloadPrivateFile() {
 	fmt.Println(download.StatusCode)
 
 	// Output: 200
+}
+
+// ExampleClient_versionHistory shows a complete retained-version workflow:
+// paginate, inspect and stream a version, restore with optimistic concurrency,
+// permanently delete a retained source, and pin a share to a saved version.
+func ExampleClient_versionHistory() {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodGet && r.URL.Path == "/api/files/42/versions":
+			exampleJSON(w, `{"versions":[{"id":"version-3","file_id":"42","version_number":3,"is_current":true},{"id":"version-2","file_id":"42","version_number":2,"is_current":false}],"next_cursor":"2"}`)
+		case r.Method == http.MethodGet && r.URL.Path == "/api/files/42/versions/version-2":
+			exampleJSON(w, `{"id":"version-2","file_id":"42","version_number":2,"size":12,"checksum":"retained-checksum"}`)
+		case r.Method == http.MethodGet && r.URL.Path == "/api/files/42/versions/version-2/download":
+			_, _ = io.WriteString(w, "retained")
+		case r.Method == http.MethodPost && r.URL.Path == "/api/files/42/versions/version-2/restore":
+			var body fluxsend.RestoreFileVersionRequest
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil || body.ExpectedCurrentVersionID != "version-3" {
+				http.Error(w, "missing expected current version", http.StatusConflict)
+				return
+			}
+			exampleJSON(w, `{"id":"version-4","file_id":"42","version_number":4,"is_current":true}`)
+		case r.Method == http.MethodDelete && r.URL.Path == "/api/files/42/versions/version-2":
+			exampleJSON(w, `{"version_id":"version-2"}`)
+		case r.Method == http.MethodPost && r.URL.Path == "/api/files/quick_share":
+			var body fluxsend.QuickShareRequest
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil || body.VersionID != "version-4" {
+				http.Error(w, "missing pinned version", http.StatusBadRequest)
+				return
+			}
+			exampleJSON(w, `{"sharing_token":"share-token","pinned_version_id":"version-4","pinned_version_number":4}`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	ctx := context.Background()
+	client := newExampleClient(server)
+	page, err := client.ListPersonalFileVersions(ctx, 42, 2, "")
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	detail, err := client.GetPersonalFileVersion(ctx, 42, page.Versions[1].ID)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	download, err := client.DownloadPersonalFileVersion(ctx, 42, detail.ID, "download")
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	contents, _ := io.ReadAll(download.Body)
+	_ = download.Body.Close()
+	restored, err := client.RestorePersonalFileVersion(ctx, 42, detail.ID, fluxsend.RestoreFileVersionRequest{
+		ExpectedCurrentVersionID: page.Versions[0].ID,
+	})
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	deleted, err := client.DeletePersonalFileVersion(ctx, 42, detail.ID)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	share, err := client.CreateQuickShare(ctx, fluxsend.QuickShareRequest{
+		Object: "report.pdf", Duration: "24h", VersionID: restored.ID,
+	})
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	fmt.Println(page.NextCursor, detail.VersionNumber, string(contents), restored.ID, deleted.VersionID, share.PinnedVersionID)
+
+	// Output: 2 2 retained version-4 version-2 version-4
 }
 
 func newExampleClient(server *httptest.Server) *fluxsend.Client {

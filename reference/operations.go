@@ -189,6 +189,46 @@ func EditFileNote(ctx context.Context, c *Client, checksum string, fileName stri
 	return c.Do(ctx, Call{Method: http.MethodPut, Path: "/api/files/" + escapePath(checksum) + "/note", Query: query, Body: body})
 }
 
+// ListPersonalFileVersions calls GET /api/files/{file_id}/versions (List personal file versions).
+func ListPersonalFileVersions(ctx context.Context, c *Client, fileID int, limit int, cursor string) (*Result, error) {
+	query := url.Values{}
+	if limit > 0 {
+		query.Set("limit", strconv.Itoa(limit))
+	}
+	if cursor != "" {
+		query.Set("cursor", cursor)
+	}
+	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/files/" + strconv.Itoa(fileID) + "/versions", Query: query, Body: nil})
+}
+
+// DeletePersonalFileVersion calls DELETE /api/files/{file_id}/versions/{version_id} (Delete personal file version).
+func DeletePersonalFileVersion(ctx context.Context, c *Client, fileID int, versionID string) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodDelete, Path: "/api/files/" + strconv.Itoa(fileID) + "/versions/" + escapePath(versionID), Query: query, Body: nil})
+}
+
+// GetPersonalFileVersion calls GET /api/files/{file_id}/versions/{version_id} (Get personal file version).
+func GetPersonalFileVersion(ctx context.Context, c *Client, fileID int, versionID string) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/files/" + strconv.Itoa(fileID) + "/versions/" + escapePath(versionID), Query: query, Body: nil})
+}
+
+// DownloadPersonalFileVersion calls GET /api/files/{file_id}/versions/{version_id}/download (Download personal file version).
+func DownloadPersonalFileVersion(ctx context.Context, c *Client, fileID int, versionID string, mode string) (*Result, error) {
+	query := url.Values{}
+	if mode != "" {
+		query.Set("mode", mode)
+	}
+	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/files/" + strconv.Itoa(fileID) + "/versions/" + escapePath(versionID) + "/download", Query: query, Body: nil})
+}
+
+// RestorePersonalFileVersion calls POST /api/files/{file_id}/versions/{version_id}/restore (Restore personal file version).
+// Body schema: #/definitions/api.RestoreFileVersionRequest.
+func RestorePersonalFileVersion(ctx context.Context, c *Client, fileID int, versionID string, body RestoreFileVersionRequest) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodPost, Path: "/api/files/" + strconv.Itoa(fileID) + "/versions/" + escapePath(versionID) + "/restore", Query: query, Body: body})
+}
+
 // DeleteFolder calls DELETE /api/folders (Delete folder).
 func DeleteFolder(ctx context.Context, c *Client, path string, recursive bool) (*Result, error) {
 	query := url.Values{}
@@ -453,6 +493,46 @@ func UploadWorkspaceFileMultipartPart(ctx context.Context, c *Client, workspaceI
 		return nil, fmt.Errorf("upload part content length must be positive")
 	}
 	return c.Do(ctx, Call{Method: http.MethodPost, Path: "/api/workspaces/" + escapePath(workspaceID) + "/files/uploads/" + escapePath(uploadID) + "/parts/" + strconv.Itoa(partID), Query: query, Body: contents, ContentType: "application/octet-stream", ContentLength: contentLength})
+}
+
+// ListWorkspaceFileVersions calls GET /api/workspaces/{workspace_id}/files/{file_id}/versions (List workspace file versions).
+func ListWorkspaceFileVersions(ctx context.Context, c *Client, workspaceID string, fileID string, limit int, cursor string) (*Result, error) {
+	query := url.Values{}
+	if limit > 0 {
+		query.Set("limit", strconv.Itoa(limit))
+	}
+	if cursor != "" {
+		query.Set("cursor", cursor)
+	}
+	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/workspaces/" + escapePath(workspaceID) + "/files/" + escapePath(fileID) + "/versions", Query: query, Body: nil})
+}
+
+// DeleteWorkspaceFileVersion calls DELETE /api/workspaces/{workspace_id}/files/{file_id}/versions/{version_id} (Delete workspace file version).
+func DeleteWorkspaceFileVersion(ctx context.Context, c *Client, workspaceID string, fileID string, versionID string) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodDelete, Path: "/api/workspaces/" + escapePath(workspaceID) + "/files/" + escapePath(fileID) + "/versions/" + escapePath(versionID), Query: query, Body: nil})
+}
+
+// GetWorkspaceFileVersion calls GET /api/workspaces/{workspace_id}/files/{file_id}/versions/{version_id} (Get workspace file version).
+func GetWorkspaceFileVersion(ctx context.Context, c *Client, workspaceID string, fileID string, versionID string) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/workspaces/" + escapePath(workspaceID) + "/files/" + escapePath(fileID) + "/versions/" + escapePath(versionID), Query: query, Body: nil})
+}
+
+// DownloadWorkspaceFileVersion calls GET /api/workspaces/{workspace_id}/files/{file_id}/versions/{version_id}/download (Download workspace file version).
+func DownloadWorkspaceFileVersion(ctx context.Context, c *Client, workspaceID string, fileID string, versionID string, mode string) (*Result, error) {
+	query := url.Values{}
+	if mode != "" {
+		query.Set("mode", mode)
+	}
+	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/workspaces/" + escapePath(workspaceID) + "/files/" + escapePath(fileID) + "/versions/" + escapePath(versionID) + "/download", Query: query, Body: nil})
+}
+
+// RestoreWorkspaceFileVersion calls POST /api/workspaces/{workspace_id}/files/{file_id}/versions/{version_id}/restore (Restore workspace file version).
+// Body schema: #/definitions/api.RestoreFileVersionRequest.
+func RestoreWorkspaceFileVersion(ctx context.Context, c *Client, workspaceID string, fileID string, versionID string, body RestoreFileVersionRequest) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodPost, Path: "/api/workspaces/" + escapePath(workspaceID) + "/files/" + escapePath(fileID) + "/versions/" + escapePath(versionID) + "/restore", Query: query, Body: body})
 }
 
 // GetWorkspaceQuota calls GET /api/workspaces/{workspace_id}/quota (Get workspace quota).

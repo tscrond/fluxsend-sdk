@@ -16,6 +16,7 @@ var (
 	ErrConflict       = errors.New("fluxsend: resource conflict")
 	ErrGone           = errors.New("fluxsend: resource no longer available")
 	ErrRateLimit      = errors.New("fluxsend: rate limited")
+	ErrQuotaExceeded  = errors.New("fluxsend: quota exceeded")
 	ErrServer         = errors.New("fluxsend: server error")
 	ErrAPI            = errors.New("fluxsend: API error")
 	ErrTransport      = errors.New("fluxsend: transport error")
@@ -40,6 +41,12 @@ func (e *APIError) Error() string {
 // Unwrap lets callers classify API errors with errors.Is.
 func (e *APIError) Unwrap() error {
 	return e.Kind
+}
+
+// Is keeps quota responses compatible with callers that previously classified
+// every HTTP 429 as a rate limit.
+func (e *APIError) Is(target error) bool {
+	return target == ErrRateLimit && e.Kind == ErrQuotaExceeded
 }
 
 func apiError(statusCode int, message string, data json.RawMessage, header http.Header) *APIError {
@@ -72,6 +79,10 @@ func errorKind(statusCode int, message string) error {
 	case http.StatusGone:
 		return ErrGone
 	case http.StatusTooManyRequests:
+		switch message {
+		case "storage_quota_exceeded", "exceeded_plan_limits":
+			return ErrQuotaExceeded
+		}
 		return ErrRateLimit
 	}
 	if statusCode >= http.StatusInternalServerError {
