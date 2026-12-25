@@ -10,7 +10,7 @@ API used by the FluxSend CLI.
 
 ## Requirements
 
-- Go 1.27.4 or newer
+- Go 1.27.5 or newer
 - A FluxSend deployment URL
 - A personal or workspace API key for authenticated operations
 
