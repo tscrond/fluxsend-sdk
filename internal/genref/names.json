@@ -77,5 +77,16 @@
   "POST /api/workspaces/{workspace_id}/files/uploads/{upload_id}/complete": "CompleteWorkspaceFileMultipartUpload",
   "POST /api/workspaces/{workspace_id}/files/uploads/{upload_id}/parts/{part_id}": "UploadWorkspaceFileMultipartPart",
   "POST /api/workspaces/{workspace_id}/files/{file_id}/versions/{version_id}/restore": "RestoreWorkspaceFileVersion",
-  "PUT /api/files/{checksum}/note": "EditFileNote"
+  "PUT /api/files/{checksum}/note": "EditFileNote",
+  "GET /api/files/{file_id}/retention": "GetPersonalFileRetention",
+  "GET /api/workspace-d/{token}": "DownloadPublicWorkspaceShare",
+  "GET /api/workspace-shares/info/{token}": "GetPublicWorkspaceShareInfo",
+  "GET /api/workspaces/{workspace_id}/files/{file_id}/retention": "GetWorkspaceFileRetention",
+  "GET /api/workspaces/{workspace_id}/shares": "ListWorkspaceShares",
+  "PATCH /api/files/{file_id}/retention": "UpdatePersonalFileRetention",
+  "PATCH /api/workspaces/members/share-permission": "ChangeMemberSharePermission",
+  "PATCH /api/workspaces/{workspace_id}/files/{file_id}/retention": "UpdateWorkspaceFileRetention",
+  "POST /api/workspace-shares/resolve/{token}": "ResolvePublicWorkspaceShare",
+  "POST /api/workspaces/{workspace_id}/files/{file_id}/shares": "CreateWorkspaceShare",
+  "POST /api/workspaces/{workspace_id}/shares/{share_id}/revoke": "RevokeWorkspaceShare"
 }

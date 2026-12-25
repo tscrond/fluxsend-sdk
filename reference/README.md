@@ -27,12 +27,12 @@ sent in `X-API-Key`.
 
 ## Coverage
 
-- The generated API reference contains all 79 operations currently declared in
-  the backend Swagger document.
-- The 79 operations comprise all 76 API-key-backed CLI operations and three
+- The generated API reference contains all 90 operations in the FluxSend CLI
+  contract.
+- The 90 operations comprise all 84 API-key-backed CLI operations and six
   public sharing operations.
-- The three public sharing operations remain available in the generated
-  reference for completeness.
+- Three session-authenticated workspace target/share download routes remain in
+  Swagger but have no CLI API-key route, so this API-key client excludes them.
 
 ## OpenAPI gaps
 
@@ -58,4 +58,4 @@ go run ./internal/genref \
   -public-types-out types.go
 ```
 
-The generated reference contains 79 operations from API version 1.8.8.
+The generated reference contains 90 operations from API version 1.8.8.

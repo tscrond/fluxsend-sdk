@@ -10,9 +10,14 @@ import (
 )
 
 var (
-	_ func(*Client, context.Context, WorkspaceCreateRequest) (WorkspaceCreatedResponseData, error)           = (*Client).CreateWorkspace
-	_ func(*Client, context.Context, string) (ShareInfo, error)                                              = (*Client).GetPublicShareInfo
-	_ func(*Client, context.Context, string, int, io.Reader, int64) (MultipartUploadPartResponseData, error) = (*Client).UploadPersonalFileMultipartPart
+	_ func(*Client, context.Context, WorkspaceCreateRequest) (WorkspaceCreatedResponseData, error)              = (*Client).CreateWorkspace
+	_ func(*Client, context.Context, string) (ShareInfo, error)                                                 = (*Client).GetPublicShareInfo
+	_ func(*Client, context.Context, string) (WorkspaceShareInfo, error)                                        = (*Client).GetPublicWorkspaceShareInfo
+	_ func(*Client, context.Context, string, string, WorkspaceShareCreateRequest) (WorkspaceShareResult, error) = (*Client).CreateWorkspaceShare
+	_ func(*Client, context.Context, string) ([]WorkspaceShareResult, error)                                    = (*Client).ListWorkspaceShares
+	_ func(*Client, context.Context, int, FileRetentionUpdateRequest) (PersonalFileRetentionResult, error)      = (*Client).UpdatePersonalFileRetention
+	_ func(*Client, context.Context, string, string) (WorkspaceFileRetentionResult, error)                      = (*Client).GetWorkspaceFileRetention
+	_ func(*Client, context.Context, string, int, io.Reader, int64) (MultipartUploadPartResponseData, error)    = (*Client).UploadPersonalFileMultipartPart
 )
 
 func TestGeneratedProtectedOperation(t *testing.T) {

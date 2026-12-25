@@ -155,6 +155,18 @@ func (c *Client) EditFileNote(ctx context.Context, checksum string, fileName str
 	return c.doJSON[NoteResponseData](ctx, request{method: http.MethodPut, path: "/api/files/" + url.PathEscape(checksum) + "/note", query: query, body: body, requiresAuth: true, retryable: false})
 }
 
+// GetPersonalFileRetention calls GET /api/files/{file_id}/retention (Get personal file version retention).
+func (c *Client) GetPersonalFileRetention(ctx context.Context, fileID int) (PersonalFileRetentionResult, error) {
+	var query url.Values
+	return c.doJSON[PersonalFileRetentionResult](ctx, request{method: http.MethodGet, path: "/api/files/" + strconv.Itoa(fileID) + "/retention", query: query, requiresAuth: true, retryable: true})
+}
+
+// UpdatePersonalFileRetention calls PATCH /api/files/{file_id}/retention (Update personal file version retention).
+func (c *Client) UpdatePersonalFileRetention(ctx context.Context, fileID int, body FileRetentionUpdateRequest) (PersonalFileRetentionResult, error) {
+	var query url.Values
+	return c.doJSON[PersonalFileRetentionResult](ctx, request{method: http.MethodPatch, path: "/api/files/" + strconv.Itoa(fileID) + "/retention", query: query, body: body, requiresAuth: true, retryable: false})
+}
+
 // ListPersonalVersionOperations calls GET /api/files/{file_id}/version-operations (List personal file version operations).
 func (c *Client) ListPersonalVersionOperations(ctx context.Context, fileID int, limit int, cursor string) (VersionOperationPage, error) {
 	query := url.Values{}
@@ -286,6 +298,21 @@ func (c *Client) GetUserStatistics(ctx context.Context) (UserStatsResponseData, 
 	return c.doJSON[UserStatsResponseData](ctx, request{method: http.MethodGet, path: "/api/user/stats", query: query, requiresAuth: true, retryable: true})
 }
 
+// GetPublicWorkspaceShareInfo calls GET /api/workspace-shares/info/{token} (Get public workspace share info).
+func (c *Client) GetPublicWorkspaceShareInfo(ctx context.Context, token string) (WorkspaceShareInfo, error) {
+	var query url.Values
+	return c.doJSON[WorkspaceShareInfo](ctx, request{method: http.MethodGet, path: "/api/workspace-shares/info/" + url.PathEscape(token), query: query, requiresAuth: false, retryable: true})
+}
+
+// ResolvePublicWorkspaceShare calls POST /api/workspace-shares/resolve/{token} (Resolve public workspace share).
+func (c *Client) ResolvePublicWorkspaceShare(ctx context.Context, token string, mode string, body SharePasswordRequest) (ShareResolveResponseData, error) {
+	query := url.Values{}
+	if mode != "" {
+		query.Set("mode", mode)
+	}
+	return c.doJSON[ShareResolveResponseData](ctx, request{method: http.MethodPost, path: "/api/workspace-shares/resolve/" + url.PathEscape(token), query: query, body: body, requiresAuth: false, retryable: false})
+}
+
 // CreateWorkspace calls POST /api/workspaces/create (Create workspace).
 func (c *Client) CreateWorkspace(ctx context.Context, body WorkspaceCreateRequest) (WorkspaceCreatedResponseData, error) {
 	var query url.Values
@@ -366,6 +393,12 @@ func (c *Client) ChangeMemberRole(ctx context.Context, body WorkspaceMemberRoleR
 	return c.doJSON[WorkspaceMemberRoleResponseData](ctx, request{method: http.MethodPatch, path: "/api/workspaces/members/role", query: query, body: body, requiresAuth: true, retryable: false})
 }
 
+// ChangeMemberSharePermission calls PATCH /api/workspaces/members/share-permission (Change member share permission).
+func (c *Client) ChangeMemberSharePermission(ctx context.Context, body WorkspaceMemberSharePermissionRequest) (WorkspaceMemberSharePermissionResult, error) {
+	var query url.Values
+	return c.doJSON[WorkspaceMemberSharePermissionResult](ctx, request{method: http.MethodPatch, path: "/api/workspaces/members/share-permission", query: query, body: body, requiresAuth: true, retryable: false})
+}
+
 // RenameWorkspace calls PATCH /api/workspaces/rename (Rename workspace).
 func (c *Client) RenameWorkspace(ctx context.Context, body WorkspaceRenameRequest) (WorkspaceResult, error) {
 	var query url.Values
@@ -441,6 +474,24 @@ func (c *Client) UploadWorkspaceFileMultipartPart(ctx context.Context, workspace
 	return c.doReaderJSON[MultipartUploadPartResponseData](ctx, request{method: http.MethodPost, path: "/api/workspaces/" + url.PathEscape(workspaceID) + "/files/uploads/" + url.PathEscape(uploadID) + "/parts/" + strconv.Itoa(partID), query: query, contentType: "application/octet-stream", contentLength: contentLength, requiresAuth: true, retryable: false}, contents)
 }
 
+// GetWorkspaceFileRetention calls GET /api/workspaces/{workspace_id}/files/{file_id}/retention (Get workspace file version retention).
+func (c *Client) GetWorkspaceFileRetention(ctx context.Context, workspaceID string, fileID string) (WorkspaceFileRetentionResult, error) {
+	var query url.Values
+	return c.doJSON[WorkspaceFileRetentionResult](ctx, request{method: http.MethodGet, path: "/api/workspaces/" + url.PathEscape(workspaceID) + "/files/" + url.PathEscape(fileID) + "/retention", query: query, requiresAuth: true, retryable: true})
+}
+
+// UpdateWorkspaceFileRetention calls PATCH /api/workspaces/{workspace_id}/files/{file_id}/retention (Update workspace file version retention).
+func (c *Client) UpdateWorkspaceFileRetention(ctx context.Context, workspaceID string, fileID string, body FileRetentionUpdateRequest) (WorkspaceFileRetentionResult, error) {
+	var query url.Values
+	return c.doJSON[WorkspaceFileRetentionResult](ctx, request{method: http.MethodPatch, path: "/api/workspaces/" + url.PathEscape(workspaceID) + "/files/" + url.PathEscape(fileID) + "/retention", query: query, body: body, requiresAuth: true, retryable: false})
+}
+
+// CreateWorkspaceShare calls POST /api/workspaces/{workspace_id}/files/{file_id}/shares (Create workspace share).
+func (c *Client) CreateWorkspaceShare(ctx context.Context, workspaceID string, fileID string, body WorkspaceShareCreateRequest) (WorkspaceShareResult, error) {
+	var query url.Values
+	return c.doJSON[WorkspaceShareResult](ctx, request{method: http.MethodPost, path: "/api/workspaces/" + url.PathEscape(workspaceID) + "/files/" + url.PathEscape(fileID) + "/shares", query: query, body: body, requiresAuth: true, retryable: false})
+}
+
 // ListWorkspaceVersionOperations calls GET /api/workspaces/{workspace_id}/files/{file_id}/version-operations (List workspace file version operations).
 func (c *Client) ListWorkspaceVersionOperations(ctx context.Context, workspaceID string, fileID string, limit int, cursor string) (VersionOperationPage, error) {
 	query := url.Values{}
@@ -505,4 +556,16 @@ func (c *Client) GetWorkspaceRetention(ctx context.Context, workspaceID string) 
 func (c *Client) UpdateWorkspaceRetention(ctx context.Context, workspaceID string, body WorkspaceRetentionUpdateRequest) (WorkspaceRetentionResult, error) {
 	var query url.Values
 	return c.doJSON[WorkspaceRetentionResult](ctx, request{method: http.MethodPatch, path: "/api/workspaces/" + url.PathEscape(workspaceID) + "/retention", query: query, body: body, requiresAuth: true, retryable: false})
+}
+
+// ListWorkspaceShares calls GET /api/workspaces/{workspace_id}/shares (List workspace shares).
+func (c *Client) ListWorkspaceShares(ctx context.Context, workspaceID string) ([]WorkspaceShareResult, error) {
+	var query url.Values
+	return c.doJSON[[]WorkspaceShareResult](ctx, request{method: http.MethodGet, path: "/api/workspaces/" + url.PathEscape(workspaceID) + "/shares", query: query, requiresAuth: true, retryable: true})
+}
+
+// RevokeWorkspaceShare calls POST /api/workspaces/{workspace_id}/shares/{share_id}/revoke (Revoke workspace share).
+func (c *Client) RevokeWorkspaceShare(ctx context.Context, workspaceID string, shareID string) (WorkspaceShareResult, error) {
+	var query url.Values
+	return c.doJSON[WorkspaceShareResult](ctx, request{method: http.MethodPost, path: "/api/workspaces/" + url.PathEscape(workspaceID) + "/shares/" + url.PathEscape(shareID) + "/revoke", query: query, requiresAuth: true, retryable: false})
 }

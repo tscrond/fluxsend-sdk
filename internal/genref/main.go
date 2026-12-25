@@ -65,6 +65,14 @@ type generatedOperation struct {
 
 var pathParameter = regexp.MustCompile(`\{([^}]+)\}`)
 
+// shortcut: these routes require session auth and have no CLI API-key route;
+// remove them from this set when the CLI server exposes them.
+var sessionOnlyPaths = map[string]bool{
+	"/api/workspace-d/private/{token}":               true,
+	"/api/workspace-shares/targeted/info/{token}":    true,
+	"/api/workspace-shares/targeted/resolve/{token}": true,
+}
+
 func main() {
 	specPath := flag.String("spec", "../fluxsend-backend/docs/swagger.json", "path to the backend Swagger document")
 	outputPath := flag.String("out", "reference/operations.go", "generated Go output")
@@ -183,6 +191,9 @@ func collectOperations(document spec) []generatedOperation {
 	}
 	var operations []generatedOperation
 	for path, item := range document.Paths {
+		if sessionOnlyPaths[path] {
+			continue
+		}
 		for method, details := range item {
 			if !methods[method] {
 				continue
@@ -532,6 +543,7 @@ var manualPublicOperations = map[string]bool{
 	"POST /api/workspaces/{workspace_id}/files/upload":                                  true,
 	"GET /api/d/private/{token}":                                                        true,
 	"GET /api/d/{token}":                                                                true,
+	"GET /api/workspace-d/{token}":                                                      true,
 	"GET /api/files/{file_id}/versions/{version_id}/download":                           true,
 	"GET /api/workspaces/{workspace_id}/files/download":                                 true,
 	"GET /api/workspaces/{workspace_id}/files/{file_id}/versions/{version_id}/download": true,
@@ -637,7 +649,12 @@ func publicResponseType(operation generatedOperation, document spec) (string, bo
 
 func publicOperation(operation generatedOperation) bool {
 	switch operationKey(operation) {
-	case "GET /api/d/{token}", "GET /api/share/info/{token}", "POST /api/share/resolve/{token}":
+	case "GET /api/d/{token}",
+		"GET /api/share/info/{token}",
+		"POST /api/share/resolve/{token}",
+		"GET /api/workspace-d/{token}",
+		"GET /api/workspace-shares/info/{token}",
+		"POST /api/workspace-shares/resolve/{token}":
 		return true
 	default:
 		return false

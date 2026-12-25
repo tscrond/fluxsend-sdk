@@ -212,6 +212,34 @@ func ExampleClient_DownloadPublicShare() {
 	// Output: 200
 }
 
+// ExampleClient_DownloadPublicWorkspaceShare shows public workspace-share
+// streaming without requiring an API key.
+func ExampleClient_DownloadPublicWorkspaceShare() {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/workspace-d/share-token" || r.URL.Query().Get("mode") != "download" {
+			http.Error(w, "unexpected request", http.StatusBadRequest)
+			return
+		}
+		_, _ = io.WriteString(w, "workspace file")
+	}))
+	defer server.Close()
+
+	client := newExampleClient(server)
+	download, err := client.DownloadPublicWorkspaceShare(context.Background(), "share-token", "download")
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	defer download.Body.Close()
+	if _, err := io.Copy(io.Discard, download.Body); err != nil {
+		fmt.Println(err)
+		return
+	}
+	fmt.Println(download.StatusCode)
+
+	// Output: 200
+}
+
 // ExampleClient_DownloadPrivateFile shows an authenticated streaming download
 // for the docs.fluxsend.app files and transfers guide.
 func ExampleClient_DownloadPrivateFile() {

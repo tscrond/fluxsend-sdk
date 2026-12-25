@@ -38,6 +38,23 @@ func TestCompareRoutesReportsCountMismatch(t *testing.T) {
 	}
 }
 
+func TestWithoutSessionOnlyRoutesExcludesTargetedWorkspaceRoutes(t *testing.T) {
+	routes := []string{
+		"/api/workspace-d/private/{token}",
+		"/api/workspace-d/{token}",
+		"/api/workspace-shares/targeted/info/{token}",
+		"/api/workspace-shares/info/{token}",
+		"/api/workspace-shares/targeted/resolve/{token}",
+		"/api/workspace-shares/resolve/{token}",
+	}
+
+	got := strings.Join(withoutSessionOnlyRoutes(routes), ",")
+	want := "/api/workspace-d/{token},/api/workspace-shares/info/{token},/api/workspace-shares/resolve/{token}"
+	if got != want {
+		t.Fatalf("routes = %q, want %q", got, want)
+	}
+}
+
 func TestValidateNamesRejectsDuplicates(t *testing.T) {
 	document := swagger{Paths: map[string]map[string]json.RawMessage{
 		"/api/a": {"get": json.RawMessage(`{}`)},

@@ -26,6 +26,11 @@ type FileBatchDeleteRequest struct {
 	Files []string `json:"files"`
 }
 
+// FileRetentionUpdateRequest is generated from api.FileRetentionUpdateRequest.
+type FileRetentionUpdateRequest struct {
+	VersionRetentionSeconds *Optional[int64] `json:"version_retention_seconds,omitempty"`
+}
+
 // MarkSeenRequest is generated from api.MarkSeenRequest.
 type MarkSeenRequest struct {
 	SharingToken string `json:"sharing_token"`
@@ -127,6 +132,13 @@ type WorkspaceMemberRoleRequest struct {
 	WorkspaceID string `json:"workspace_id"`
 }
 
+// WorkspaceMemberSharePermissionRequest is generated from api.WorkspaceMemberSharePermissionRequest.
+type WorkspaceMemberSharePermissionRequest struct {
+	SharePermissionOverride *Optional[bool] `json:"share_permission_override,omitempty"`
+	UserID                  string          `json:"user_id"`
+	WorkspaceID             string          `json:"workspace_id"`
+}
+
 // WorkspaceRenameRequest is generated from api.WorkspaceRenameRequest.
 type WorkspaceRenameRequest struct {
 	Name        string `json:"name"`
@@ -136,6 +148,14 @@ type WorkspaceRenameRequest struct {
 
 // WorkspaceRetentionUpdateRequest is generated from api.WorkspaceRetentionUpdateRequest.
 type WorkspaceRetentionUpdateRequest struct {
-	MaxFileVersions      *Optional[int64] `json:"max_file_versions,omitempty"`
-	VersionRetentionDays *Optional[int64] `json:"version_retention_days,omitempty"`
+	MaxFileVersions         *Optional[int64] `json:"max_file_versions,omitempty"`
+	VersionRetentionSeconds *Optional[int64] `json:"version_retention_seconds,omitempty"`
+}
+
+// WorkspaceShareCreateRequest is generated from api.WorkspaceShareCreateRequest.
+type WorkspaceShareCreateRequest struct {
+	Duration  string `json:"duration"`
+	Email     string `json:"email,omitempty"`
+	Password  string `json:"password,omitempty"`
+	VersionID string `json:"version_id,omitempty"`
 }

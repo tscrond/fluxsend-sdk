@@ -73,6 +73,11 @@ type FileMoveResponseData struct {
 	Source      string `json:"source,omitempty"`
 }
 
+// FileRetentionUpdateRequest is generated from api.FileRetentionUpdateRequest.
+type FileRetentionUpdateRequest struct {
+	VersionRetentionSeconds *Optional[int64] `json:"version_retention_seconds,omitempty"`
+}
+
 // FileVersionDeletedResponseData is generated from api.FileVersionDeletedResponseData.
 type FileVersionDeletedResponseData struct {
 	VersionID string `json:"version_id,omitempty"`
@@ -354,6 +359,21 @@ type WorkspaceMemberRoleResponseData struct {
 	UserID string `json:"user_id,omitempty"`
 }
 
+// WorkspaceMemberSharePermissionRequest is generated from api.WorkspaceMemberSharePermissionRequest.
+type WorkspaceMemberSharePermissionRequest struct {
+	SharePermissionOverride *Optional[bool] `json:"share_permission_override,omitempty"`
+	UserID                  string          `json:"user_id"`
+	WorkspaceID             string          `json:"workspace_id"`
+}
+
+// WorkspaceMemberSharePermissionResult is generated from api.WorkspaceMemberSharePermissionResult.
+type WorkspaceMemberSharePermissionResult struct {
+	CanShare                bool   `json:"can_share,omitempty"`
+	SharePermissionOverride *bool  `json:"share_permission_override,omitempty"`
+	UserID                  string `json:"user_id,omitempty"`
+	WorkspaceID             string `json:"workspace_id,omitempty"`
+}
+
 // WorkspaceQuotaResponseData is generated from api.WorkspaceQuotaResponseData.
 type WorkspaceQuotaResponseData struct {
 	APIKeyCount                   int64 `json:"api_key_count,omitempty"`
@@ -377,8 +397,16 @@ type WorkspaceRenameRequest struct {
 
 // WorkspaceRetentionUpdateRequest is generated from api.WorkspaceRetentionUpdateRequest.
 type WorkspaceRetentionUpdateRequest struct {
-	MaxFileVersions      *Optional[int64] `json:"max_file_versions,omitempty"`
-	VersionRetentionDays *Optional[int64] `json:"version_retention_days,omitempty"`
+	MaxFileVersions         *Optional[int64] `json:"max_file_versions,omitempty"`
+	VersionRetentionSeconds *Optional[int64] `json:"version_retention_seconds,omitempty"`
+}
+
+// WorkspaceShareCreateRequest is generated from api.WorkspaceShareCreateRequest.
+type WorkspaceShareCreateRequest struct {
+	Duration  string `json:"duration"`
+	Email     string `json:"email,omitempty"`
+	Password  string `json:"password,omitempty"`
+	VersionID string `json:"version_id,omitempty"`
 }
 
 // BucketData is generated from mappings.BucketData.
@@ -464,6 +492,18 @@ type FilesTree struct {
 	Files   []FileTreeEntry `json:"files,omitempty"`
 	Folders []string        `json:"folders,omitempty"`
 	Path    string          `json:"path,omitempty"`
+}
+
+// PersonalFileRetentionResult is generated from service.PersonalFileRetentionResult.
+type PersonalFileRetentionResult struct {
+	FileID                          int64   `json:"file_id,omitempty"`
+	NextEvaluation                  string  `json:"next_evaluation,omitempty"`
+	PlanVersionRetentionSeconds     int64   `json:"plan_version_retention_seconds,omitempty"`
+	UpdatedAt                       *string `json:"updated_at,omitempty"`
+	UpdatedBy                       *string `json:"updated_by,omitempty"`
+	VersionRetentionSeconds         int64   `json:"version_retention_seconds,omitempty"`
+	VersionRetentionSecondsOverride *int64  `json:"version_retention_seconds_override,omitempty"`
+	VersionRetentionSecondsSource   string  `json:"version_retention_seconds_source,omitempty"`
 }
 
 // QuickShareResult is generated from service.QuickShareResult.
@@ -561,6 +601,20 @@ type WorkspaceFileResult struct {
 	WorkspaceID string `json:"workspace_id,omitempty"`
 }
 
+// WorkspaceFileRetentionResult is generated from service.WorkspaceFileRetentionResult.
+type WorkspaceFileRetentionResult struct {
+	FileID                           string  `json:"file_id,omitempty"`
+	NextEvaluation                   string  `json:"next_evaluation,omitempty"`
+	PlanVersionRetentionSeconds      int64   `json:"plan_version_retention_seconds,omitempty"`
+	UpdatedAt                        *string `json:"updated_at,omitempty"`
+	UpdatedBy                        *string `json:"updated_by,omitempty"`
+	VersionRetentionSeconds          int64   `json:"version_retention_seconds,omitempty"`
+	VersionRetentionSecondsOverride  *int64  `json:"version_retention_seconds_override,omitempty"`
+	VersionRetentionSecondsSource    string  `json:"version_retention_seconds_source,omitempty"`
+	WorkspaceID                      string  `json:"workspace_id,omitempty"`
+	WorkspaceVersionRetentionSeconds int64   `json:"workspace_version_retention_seconds,omitempty"`
+}
+
 // WorkspaceFileTreeEntry is generated from service.WorkspaceFileTreeEntry.
 type WorkspaceFileTreeEntry struct {
 	CreatedAt       string `json:"created_at,omitempty"`
@@ -609,10 +663,12 @@ type WorkspaceInviteResult struct {
 
 // WorkspaceMemberResult is generated from service.WorkspaceMemberResult.
 type WorkspaceMemberResult struct {
-	Email    string `json:"email,omitempty"`
-	JoinedAt string `json:"joined_at,omitempty"`
-	Role     string `json:"role,omitempty"`
-	UserID   string `json:"user_id,omitempty"`
+	CanShare                bool   `json:"can_share,omitempty"`
+	Email                   string `json:"email,omitempty"`
+	JoinedAt                string `json:"joined_at,omitempty"`
+	Role                    string `json:"role,omitempty"`
+	SharePermissionOverride *bool  `json:"share_permission_override,omitempty"`
+	UserID                  string `json:"user_id,omitempty"`
 }
 
 // WorkspaceResult is generated from service.WorkspaceResult.
@@ -627,20 +683,51 @@ type WorkspaceResult struct {
 
 // WorkspaceRetentionResult is generated from service.WorkspaceRetentionResult.
 type WorkspaceRetentionResult struct {
-	MaxFileVersions                      *int64  `json:"max_file_versions,omitempty"`
-	MaxFileVersionsOverride              *int64  `json:"max_file_versions_override,omitempty"`
-	MaxFileVersionsOverrideEligible      bool    `json:"max_file_versions_override_eligible,omitempty"`
-	MaxFileVersionsSource                string  `json:"max_file_versions_source,omitempty"`
-	NextEvaluation                       string  `json:"next_evaluation,omitempty"`
-	PlanMaxFileVersions                  *int64  `json:"plan_max_file_versions,omitempty"`
-	PlanVersionRetentionDays             *int64  `json:"plan_version_retention_days,omitempty"`
-	UpdatedAt                            *string `json:"updated_at,omitempty"`
-	UpdatedBy                            *string `json:"updated_by,omitempty"`
-	VersionRetentionDays                 *int64  `json:"version_retention_days,omitempty"`
-	VersionRetentionDaysOverride         *int64  `json:"version_retention_days_override,omitempty"`
-	VersionRetentionDaysOverrideEligible bool    `json:"version_retention_days_override_eligible,omitempty"`
-	VersionRetentionDaysSource           string  `json:"version_retention_days_source,omitempty"`
-	WorkspaceID                          string  `json:"workspace_id,omitempty"`
+	MaxFileVersions                         *int64  `json:"max_file_versions,omitempty"`
+	MaxFileVersionsOverride                 *int64  `json:"max_file_versions_override,omitempty"`
+	MaxFileVersionsOverrideEligible         bool    `json:"max_file_versions_override_eligible,omitempty"`
+	MaxFileVersionsSource                   string  `json:"max_file_versions_source,omitempty"`
+	NextEvaluation                          string  `json:"next_evaluation,omitempty"`
+	PlanMaxFileVersions                     *int64  `json:"plan_max_file_versions,omitempty"`
+	PlanVersionRetentionSeconds             int64   `json:"plan_version_retention_seconds,omitempty"`
+	UpdatedAt                               *string `json:"updated_at,omitempty"`
+	UpdatedBy                               *string `json:"updated_by,omitempty"`
+	VersionRetentionSeconds                 int64   `json:"version_retention_seconds,omitempty"`
+	VersionRetentionSecondsOverride         *int64  `json:"version_retention_seconds_override,omitempty"`
+	VersionRetentionSecondsOverrideEligible bool    `json:"version_retention_seconds_override_eligible,omitempty"`
+	VersionRetentionSecondsSource           string  `json:"version_retention_seconds_source,omitempty"`
+	WorkspaceID                             string  `json:"workspace_id,omitempty"`
+}
+
+// WorkspaceShareInfo is generated from service.WorkspaceShareInfo.
+type WorkspaceShareInfo struct {
+	ExpiresAt           string `json:"expires_at,omitempty"`
+	FileName            string `json:"file_name,omitempty"`
+	PasswordProtected   bool   `json:"password_protected,omitempty"`
+	PinnedVersionNumber *int64 `json:"pinned_version_number,omitempty"`
+	Target              string `json:"target,omitempty"`
+}
+
+// WorkspaceShareResult is generated from service.WorkspaceShareResult.
+type WorkspaceShareResult struct {
+	CreatedAt           string  `json:"created_at,omitempty"`
+	CreatedBy           string  `json:"created_by,omitempty"`
+	CreatedByEmail      string  `json:"created_by_email,omitempty"`
+	ExpiresAt           string  `json:"expires_at,omitempty"`
+	FileID              string  `json:"file_id,omitempty"`
+	FileName            string  `json:"file_name,omitempty"`
+	ID                  string  `json:"id,omitempty"`
+	PasswordProtected   bool    `json:"password_protected,omitempty"`
+	Path                string  `json:"path,omitempty"`
+	PinnedVersionID     string  `json:"pinned_version_id,omitempty"`
+	PinnedVersionNumber *int64  `json:"pinned_version_number,omitempty"`
+	Received            bool    `json:"received,omitempty"`
+	RecipientEmail      string  `json:"recipient_email,omitempty"`
+	RevokedAt           *string `json:"revoked_at,omitempty"`
+	SharingLink         string  `json:"sharing_link,omitempty"`
+	SharingToken        string  `json:"sharing_token,omitempty"`
+	Target              string  `json:"target,omitempty"`
+	WorkspaceID         string  `json:"workspace_id,omitempty"`
 }
 
 // AuthorizedUserWithPlan is generated from userdata.AuthorizedUserWithPlan.

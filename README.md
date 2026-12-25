@@ -113,6 +113,13 @@ The workspace equivalents are `ListWorkspaceFileVersions`,
 `GetWorkspaceFileVersion`, `DownloadWorkspaceFileVersion`,
 `RestoreWorkspaceFileVersion`, and `DeleteWorkspaceFileVersion`.
 
+File retention overrides use `GetPersonalFileRetention` /
+`UpdatePersonalFileRetention` or their workspace counterparts. Workspace share
+management uses `CreateWorkspaceShare`, `ListWorkspaceShares`, and
+`RevokeWorkspaceShare`; `ChangeMemberSharePermission` manages member capability.
+Public workspace shares are handled by `GetPublicWorkspaceShareInfo`,
+`ResolvePublicWorkspaceShare`, and streaming `DownloadPublicWorkspaceShare`.
+
 `Restore*` and `Delete*` are never automatically retried. A transport error
 can therefore leave the outcome unknown: refresh the version list before
 deciding whether to issue the action again. Restore always appends a new
@@ -129,8 +136,8 @@ version, while delete is permanent.
 | Operation coverage and compatibility | [Operations & versions](https://docs.fluxsend.app/sdks/go/operations-versions/) |
 | Generated API reference | [docs.fluxsend.app/api](https://docs.fluxsend.app/api/) |
 
-The SDK covers all 79 operations in the FluxSend CLI API contract: 76
-API-key-backed operations and 3 public sharing operations.
+The SDK covers all 90 operations in the FluxSend CLI API contract: 84
+API-key-backed operations and 6 public sharing operations.
 
 ## Development
 

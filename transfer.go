@@ -97,6 +97,11 @@ func (c *Client) DownloadPublicShare(ctx context.Context, token, mode string) (*
 	return c.download(ctx, "/api/d/"+url.PathEscape(token), mode, false)
 }
 
+// DownloadPublicWorkspaceShare opens a streaming public workspace-share download.
+func (c *Client) DownloadPublicWorkspaceShare(ctx context.Context, token, mode string) (*Download, error) {
+	return c.download(ctx, "/api/workspace-d/"+url.PathEscape(token), mode, false)
+}
+
 // DownloadWorkspaceFile opens a streaming workspace-file download.
 func (c *Client) DownloadWorkspaceFile(ctx context.Context, workspaceID, fileID, mode string) (*Download, error) {
 	query := url.Values{"file_id": {fileID}}

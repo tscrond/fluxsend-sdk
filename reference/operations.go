@@ -189,6 +189,19 @@ func EditFileNote(ctx context.Context, c *Client, checksum string, fileName stri
 	return c.Do(ctx, Call{Method: http.MethodPut, Path: "/api/files/" + escapePath(checksum) + "/note", Query: query, Body: body})
 }
 
+// GetPersonalFileRetention calls GET /api/files/{file_id}/retention (Get personal file version retention).
+func GetPersonalFileRetention(ctx context.Context, c *Client, fileID int) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/files/" + strconv.Itoa(fileID) + "/retention", Query: query, Body: nil})
+}
+
+// UpdatePersonalFileRetention calls PATCH /api/files/{file_id}/retention (Update personal file version retention).
+// Body schema: #/definitions/api.FileRetentionUpdateRequest.
+func UpdatePersonalFileRetention(ctx context.Context, c *Client, fileID int, body FileRetentionUpdateRequest) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodPatch, Path: "/api/files/" + strconv.Itoa(fileID) + "/retention", Query: query, Body: body})
+}
+
 // ListPersonalVersionOperations calls GET /api/files/{file_id}/version-operations (List personal file version operations).
 func ListPersonalVersionOperations(ctx context.Context, c *Client, fileID int, limit int, cursor string) (*Result, error) {
 	query := url.Values{}
@@ -334,6 +347,31 @@ func GetUserStatistics(ctx context.Context, c *Client) (*Result, error) {
 	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/user/stats", Query: query, Body: nil})
 }
 
+// DownloadPublicWorkspaceShare calls GET /api/workspace-d/{token} (Download public workspace share).
+func DownloadPublicWorkspaceShare(ctx context.Context, c *Client, token string, mode string) (*Result, error) {
+	query := url.Values{}
+	if mode != "" {
+		query.Set("mode", mode)
+	}
+	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/workspace-d/" + escapePath(token), Query: query, Body: nil})
+}
+
+// GetPublicWorkspaceShareInfo calls GET /api/workspace-shares/info/{token} (Get public workspace share info).
+func GetPublicWorkspaceShareInfo(ctx context.Context, c *Client, token string) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/workspace-shares/info/" + escapePath(token), Query: query, Body: nil})
+}
+
+// ResolvePublicWorkspaceShare calls POST /api/workspace-shares/resolve/{token} (Resolve public workspace share).
+// Body schema: #/definitions/api.SharePasswordRequest.
+func ResolvePublicWorkspaceShare(ctx context.Context, c *Client, token string, mode string, body SharePasswordRequest) (*Result, error) {
+	query := url.Values{}
+	if mode != "" {
+		query.Set("mode", mode)
+	}
+	return c.Do(ctx, Call{Method: http.MethodPost, Path: "/api/workspace-shares/resolve/" + escapePath(token), Query: query, Body: body})
+}
+
 // CreateWorkspace calls POST /api/workspaces/create (Create workspace).
 // Body schema: #/definitions/api.WorkspaceCreateRequest.
 func CreateWorkspace(ctx context.Context, c *Client, body WorkspaceCreateRequest) (*Result, error) {
@@ -416,6 +454,13 @@ func RemoveWorkspaceMember(ctx context.Context, c *Client, workspaceID string, u
 func ChangeMemberRole(ctx context.Context, c *Client, body WorkspaceMemberRoleRequest) (*Result, error) {
 	var query url.Values
 	return c.Do(ctx, Call{Method: http.MethodPatch, Path: "/api/workspaces/members/role", Query: query, Body: body})
+}
+
+// ChangeMemberSharePermission calls PATCH /api/workspaces/members/share-permission (Change member share permission).
+// Body schema: #/definitions/api.WorkspaceMemberSharePermissionRequest.
+func ChangeMemberSharePermission(ctx context.Context, c *Client, body WorkspaceMemberSharePermissionRequest) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodPatch, Path: "/api/workspaces/members/share-permission", Query: query, Body: body})
 }
 
 // RenameWorkspace calls PATCH /api/workspaces/rename (Rename workspace).
@@ -514,6 +559,26 @@ func UploadWorkspaceFileMultipartPart(ctx context.Context, c *Client, workspaceI
 	return c.Do(ctx, Call{Method: http.MethodPost, Path: "/api/workspaces/" + escapePath(workspaceID) + "/files/uploads/" + escapePath(uploadID) + "/parts/" + strconv.Itoa(partID), Query: query, Body: contents, ContentType: "application/octet-stream", ContentLength: contentLength})
 }
 
+// GetWorkspaceFileRetention calls GET /api/workspaces/{workspace_id}/files/{file_id}/retention (Get workspace file version retention).
+func GetWorkspaceFileRetention(ctx context.Context, c *Client, workspaceID string, fileID string) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/workspaces/" + escapePath(workspaceID) + "/files/" + escapePath(fileID) + "/retention", Query: query, Body: nil})
+}
+
+// UpdateWorkspaceFileRetention calls PATCH /api/workspaces/{workspace_id}/files/{file_id}/retention (Update workspace file version retention).
+// Body schema: #/definitions/api.FileRetentionUpdateRequest.
+func UpdateWorkspaceFileRetention(ctx context.Context, c *Client, workspaceID string, fileID string, body FileRetentionUpdateRequest) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodPatch, Path: "/api/workspaces/" + escapePath(workspaceID) + "/files/" + escapePath(fileID) + "/retention", Query: query, Body: body})
+}
+
+// CreateWorkspaceShare calls POST /api/workspaces/{workspace_id}/files/{file_id}/shares (Create workspace share).
+// Body schema: #/definitions/api.WorkspaceShareCreateRequest.
+func CreateWorkspaceShare(ctx context.Context, c *Client, workspaceID string, fileID string, body WorkspaceShareCreateRequest) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodPost, Path: "/api/workspaces/" + escapePath(workspaceID) + "/files/" + escapePath(fileID) + "/shares", Query: query, Body: body})
+}
+
 // ListWorkspaceVersionOperations calls GET /api/workspaces/{workspace_id}/files/{file_id}/version-operations (List workspace file version operations).
 func ListWorkspaceVersionOperations(ctx context.Context, c *Client, workspaceID string, fileID string, limit int, cursor string) (*Result, error) {
 	query := url.Values{}
@@ -590,4 +655,16 @@ func GetWorkspaceRetention(ctx context.Context, c *Client, workspaceID string) (
 func UpdateWorkspaceRetention(ctx context.Context, c *Client, workspaceID string, body WorkspaceRetentionUpdateRequest) (*Result, error) {
 	var query url.Values
 	return c.Do(ctx, Call{Method: http.MethodPatch, Path: "/api/workspaces/" + escapePath(workspaceID) + "/retention", Query: query, Body: body})
+}
+
+// ListWorkspaceShares calls GET /api/workspaces/{workspace_id}/shares (List workspace shares).
+func ListWorkspaceShares(ctx context.Context, c *Client, workspaceID string) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodGet, Path: "/api/workspaces/" + escapePath(workspaceID) + "/shares", Query: query, Body: nil})
+}
+
+// RevokeWorkspaceShare calls POST /api/workspaces/{workspace_id}/shares/{share_id}/revoke (Revoke workspace share).
+func RevokeWorkspaceShare(ctx context.Context, c *Client, workspaceID string, shareID string) (*Result, error) {
+	var query url.Values
+	return c.Do(ctx, Call{Method: http.MethodPost, Path: "/api/workspaces/" + escapePath(workspaceID) + "/shares/" + escapePath(shareID) + "/revoke", Query: query, Body: nil})
 }
