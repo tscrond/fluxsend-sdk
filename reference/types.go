@@ -51,9 +51,15 @@ type PrivateAPIKeyCreateRequest struct {
 
 // QuickShareRequest is generated from api.QuickShareRequest.
 type QuickShareRequest struct {
-	Duration string `json:"duration,omitempty"`
-	Object   string `json:"object"`
-	Password string `json:"password,omitempty"`
+	Duration  string `json:"duration,omitempty"`
+	Object    string `json:"object"`
+	Password  string `json:"password,omitempty"`
+	VersionID string `json:"version_id,omitempty"`
+}
+
+// RestoreFileVersionRequest is generated from api.RestoreFileVersionRequest.
+type RestoreFileVersionRequest struct {
+	ExpectedCurrentVersionID string `json:"expected_current_version_id,omitempty"`
 }
 
 // SharePasswordRequest is generated from api.SharePasswordRequest.
@@ -68,6 +74,7 @@ type ShareRequest struct {
 	Objects   []string `json:"objects"`
 	Password  string   `json:"password,omitempty"`
 	SendEmail bool     `json:"send_email,omitempty"`
+	VersionID string   `json:"version_id,omitempty"`
 }
 
 // WorkspaceAPIKeyCreateRequest is generated from api.WorkspaceAPIKeyCreateRequest.

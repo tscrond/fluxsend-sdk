@@ -330,10 +330,14 @@ func renderOperation(out *bytes.Buffer, operation generatedOperation) {
 				switch {
 				case parameter.Required && parameter.Type == "boolean":
 					fmt.Fprintf(out, "\tif %s {\n\t\tquery.Set(%q, \"true\")\n\t} else {\n\t\tquery.Set(%q, \"false\")\n\t}\n", arg, parameter.Name, parameter.Name)
+				case parameter.Required && parameter.Type == "integer":
+					fmt.Fprintf(out, "\tquery.Set(%q, strconv.Itoa(%s))\n", parameter.Name, arg)
 				case parameter.Required:
 					fmt.Fprintf(out, "\tquery.Set(%q, %s)\n", parameter.Name, arg)
 				case parameter.Type == "boolean":
 					fmt.Fprintf(out, "\tif %s {\n\t\tquery.Set(%q, \"true\")\n\t}\n", arg, parameter.Name)
+				case parameter.Type == "integer":
+					fmt.Fprintf(out, "\tif %s > 0 {\n\t\tquery.Set(%q, strconv.Itoa(%s))\n\t}\n", arg, parameter.Name, arg)
 				default:
 					fmt.Fprintf(out, "\tif %s != \"\" {\n\t\tquery.Set(%q, %s)\n\t}\n", arg, parameter.Name, arg)
 				}
@@ -506,11 +510,13 @@ func renderPublicOperations(version string, document spec, operations []generate
 }
 
 var manualPublicOperations = map[string]bool{
-	"POST /api/files/upload":                            true,
-	"POST /api/workspaces/{workspace_id}/files/upload":  true,
-	"GET /api/d/private/{token}":                        true,
-	"GET /api/d/{token}":                                true,
-	"GET /api/workspaces/{workspace_id}/files/download": true,
+	"POST /api/files/upload":                                                            true,
+	"POST /api/workspaces/{workspace_id}/files/upload":                                  true,
+	"GET /api/d/private/{token}":                                                        true,
+	"GET /api/d/{token}":                                                                true,
+	"GET /api/files/{file_id}/versions/{version_id}/download":                           true,
+	"GET /api/workspaces/{workspace_id}/files/download":                                 true,
+	"GET /api/workspaces/{workspace_id}/files/{file_id}/versions/{version_id}/download": true,
 }
 
 func renderPublicOperation(out *bytes.Buffer, operation generatedOperation, document spec) {
@@ -560,10 +566,14 @@ func renderPublicOperation(out *bytes.Buffer, operation generatedOperation, docu
 			switch {
 			case parameter.Required && parameter.Type == "boolean":
 				fmt.Fprintf(out, "\tif %s {\n\t\tquery.Set(%q, \"true\")\n\t} else {\n\t\tquery.Set(%q, \"false\")\n\t}\n", arg, parameter.Name, parameter.Name)
+			case parameter.Required && parameter.Type == "integer":
+				fmt.Fprintf(out, "\tquery.Set(%q, strconv.Itoa(%s))\n", parameter.Name, arg)
 			case parameter.Required:
 				fmt.Fprintf(out, "\tquery.Set(%q, %s)\n", parameter.Name, arg)
 			case parameter.Type == "boolean":
 				fmt.Fprintf(out, "\tif %s {\n\t\tquery.Set(%q, \"true\")\n\t}\n", arg, parameter.Name)
+			case parameter.Type == "integer":
+				fmt.Fprintf(out, "\tif %s > 0 {\n\t\tquery.Set(%q, strconv.Itoa(%s))\n\t}\n", arg, parameter.Name, arg)
 			default:
 				fmt.Fprintf(out, "\tif %s != \"\" {\n\t\tquery.Set(%q, %s)\n\t}\n", arg, parameter.Name, arg)
 			}

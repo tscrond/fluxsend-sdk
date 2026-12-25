@@ -14,9 +14,10 @@ import (
 )
 
 var (
-	routePattern = regexp.MustCompile(`r\.(Handle|Get|Put|Post|Patch|Delete)\("([^"]+)"`)
-	httpMethods  = map[string]bool{"get": true, "post": true, "put": true, "patch": true, "delete": true, "head": true, "options": true}
-	publicPaths  = map[string]bool{
+	routePattern       = regexp.MustCompile(`r\.(Handle|Get|Put|Post|Patch|Delete)\("([^"]+)"`)
+	methodRoutePattern = regexp.MustCompile(`r\.Method\(http\.Method(Get|Head|Options|Put|Post|Patch|Delete), "([^"]+)"`)
+	httpMethods        = map[string]bool{"get": true, "post": true, "put": true, "patch": true, "delete": true, "head": true, "options": true}
+	publicPaths        = map[string]bool{
 		"/api/d/{token}":             true,
 		"/api/share/info/{token}":    true,
 		"/api/share/resolve/{token}": true,
@@ -91,6 +92,9 @@ func readCLIRoutes(path string) ([]string, error) {
 	}
 	var routes []string
 	for _, match := range routePattern.FindAllStringSubmatch(string(raw), -1) {
+		routes = append(routes, "/api"+match[2])
+	}
+	for _, match := range methodRoutePattern.FindAllStringSubmatch(string(raw), -1) {
 		routes = append(routes, "/api"+match[2])
 	}
 	sort.Strings(routes)

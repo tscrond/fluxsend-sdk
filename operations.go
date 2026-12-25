@@ -155,6 +155,36 @@ func (c *Client) EditFileNote(ctx context.Context, checksum string, fileName str
 	return c.doJSON[NoteResponseData](ctx, request{method: http.MethodPut, path: "/api/files/" + url.PathEscape(checksum) + "/note", query: query, body: body, requiresAuth: true, retryable: false})
 }
 
+// ListPersonalFileVersions calls GET /api/files/{file_id}/versions (List personal file versions).
+func (c *Client) ListPersonalFileVersions(ctx context.Context, fileID int, limit int, cursor string) (FileVersionPage, error) {
+	query := url.Values{}
+	if limit > 0 {
+		query.Set("limit", strconv.Itoa(limit))
+	}
+	if cursor != "" {
+		query.Set("cursor", cursor)
+	}
+	return c.doJSON[FileVersionPage](ctx, request{method: http.MethodGet, path: "/api/files/" + strconv.Itoa(fileID) + "/versions", query: query, requiresAuth: true, retryable: true})
+}
+
+// DeletePersonalFileVersion calls DELETE /api/files/{file_id}/versions/{version_id} (Delete personal file version).
+func (c *Client) DeletePersonalFileVersion(ctx context.Context, fileID int, versionID string) (FileVersionDeletedResponseData, error) {
+	var query url.Values
+	return c.doJSON[FileVersionDeletedResponseData](ctx, request{method: http.MethodDelete, path: "/api/files/" + strconv.Itoa(fileID) + "/versions/" + url.PathEscape(versionID), query: query, requiresAuth: true, retryable: false})
+}
+
+// GetPersonalFileVersion calls GET /api/files/{file_id}/versions/{version_id} (Get personal file version).
+func (c *Client) GetPersonalFileVersion(ctx context.Context, fileID int, versionID string) (FileVersionResult, error) {
+	var query url.Values
+	return c.doJSON[FileVersionResult](ctx, request{method: http.MethodGet, path: "/api/files/" + strconv.Itoa(fileID) + "/versions/" + url.PathEscape(versionID), query: query, requiresAuth: true, retryable: true})
+}
+
+// RestorePersonalFileVersion calls POST /api/files/{file_id}/versions/{version_id}/restore (Restore personal file version).
+func (c *Client) RestorePersonalFileVersion(ctx context.Context, fileID int, versionID string, body RestoreFileVersionRequest) (FileVersionResult, error) {
+	var query url.Values
+	return c.doJSON[FileVersionResult](ctx, request{method: http.MethodPost, path: "/api/files/" + strconv.Itoa(fileID) + "/versions/" + url.PathEscape(versionID) + "/restore", query: query, body: body, requiresAuth: true, retryable: false})
+}
+
 // DeleteFolder calls DELETE /api/folders (Delete folder).
 func (c *Client) DeleteFolder(ctx context.Context, path string, recursive bool) (FolderDeleteResponseData, error) {
 	query := url.Values{}
@@ -391,6 +421,36 @@ func (c *Client) UploadWorkspaceFileMultipartPart(ctx context.Context, workspace
 		return zero, fmt.Errorf("upload part content length must be positive")
 	}
 	return c.doReaderJSON[MultipartUploadPartResponseData](ctx, request{method: http.MethodPost, path: "/api/workspaces/" + url.PathEscape(workspaceID) + "/files/uploads/" + url.PathEscape(uploadID) + "/parts/" + strconv.Itoa(partID), query: query, contentType: "application/octet-stream", contentLength: contentLength, requiresAuth: true, retryable: false}, contents)
+}
+
+// ListWorkspaceFileVersions calls GET /api/workspaces/{workspace_id}/files/{file_id}/versions (List workspace file versions).
+func (c *Client) ListWorkspaceFileVersions(ctx context.Context, workspaceID string, fileID string, limit int, cursor string) (FileVersionPage, error) {
+	query := url.Values{}
+	if limit > 0 {
+		query.Set("limit", strconv.Itoa(limit))
+	}
+	if cursor != "" {
+		query.Set("cursor", cursor)
+	}
+	return c.doJSON[FileVersionPage](ctx, request{method: http.MethodGet, path: "/api/workspaces/" + url.PathEscape(workspaceID) + "/files/" + url.PathEscape(fileID) + "/versions", query: query, requiresAuth: true, retryable: true})
+}
+
+// DeleteWorkspaceFileVersion calls DELETE /api/workspaces/{workspace_id}/files/{file_id}/versions/{version_id} (Delete workspace file version).
+func (c *Client) DeleteWorkspaceFileVersion(ctx context.Context, workspaceID string, fileID string, versionID string) (FileVersionDeletedResponseData, error) {
+	var query url.Values
+	return c.doJSON[FileVersionDeletedResponseData](ctx, request{method: http.MethodDelete, path: "/api/workspaces/" + url.PathEscape(workspaceID) + "/files/" + url.PathEscape(fileID) + "/versions/" + url.PathEscape(versionID), query: query, requiresAuth: true, retryable: false})
+}
+
+// GetWorkspaceFileVersion calls GET /api/workspaces/{workspace_id}/files/{file_id}/versions/{version_id} (Get workspace file version).
+func (c *Client) GetWorkspaceFileVersion(ctx context.Context, workspaceID string, fileID string, versionID string) (FileVersionResult, error) {
+	var query url.Values
+	return c.doJSON[FileVersionResult](ctx, request{method: http.MethodGet, path: "/api/workspaces/" + url.PathEscape(workspaceID) + "/files/" + url.PathEscape(fileID) + "/versions/" + url.PathEscape(versionID), query: query, requiresAuth: true, retryable: true})
+}
+
+// RestoreWorkspaceFileVersion calls POST /api/workspaces/{workspace_id}/files/{file_id}/versions/{version_id}/restore (Restore workspace file version).
+func (c *Client) RestoreWorkspaceFileVersion(ctx context.Context, workspaceID string, fileID string, versionID string, body RestoreFileVersionRequest) (FileVersionResult, error) {
+	var query url.Values
+	return c.doJSON[FileVersionResult](ctx, request{method: http.MethodPost, path: "/api/workspaces/" + url.PathEscape(workspaceID) + "/files/" + url.PathEscape(fileID) + "/versions/" + url.PathEscape(versionID) + "/restore", query: query, body: body, requiresAuth: true, retryable: false})
 }
 
 // GetWorkspaceQuota calls GET /api/workspaces/{workspace_id}/quota (Get workspace quota).

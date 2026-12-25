@@ -73,6 +73,11 @@ type FileMoveResponseData struct {
 	Source      string `json:"source,omitempty"`
 }
 
+// FileVersionDeletedResponseData is generated from api.FileVersionDeletedResponseData.
+type FileVersionDeletedResponseData struct {
+	VersionID string `json:"version_id,omitempty"`
+}
+
 // FilesDeleteResponseData is generated from api.FilesDeleteResponseData.
 type FilesDeleteResponseData struct {
 	FilesDeleted []string `json:"files_deleted,omitempty"`
@@ -179,9 +184,15 @@ type PrivateDownloadTokenResponseData struct {
 
 // QuickShareRequest is generated from api.QuickShareRequest.
 type QuickShareRequest struct {
-	Duration string `json:"duration,omitempty"`
-	Object   string `json:"object"`
-	Password string `json:"password,omitempty"`
+	Duration  string `json:"duration,omitempty"`
+	Object    string `json:"object"`
+	Password  string `json:"password,omitempty"`
+	VersionID string `json:"version_id,omitempty"`
+}
+
+// RestoreFileVersionRequest is generated from api.RestoreFileVersionRequest.
+type RestoreFileVersionRequest struct {
+	ExpectedCurrentVersionID string `json:"expected_current_version_id,omitempty"`
 }
 
 // SharePasswordRequest is generated from api.SharePasswordRequest.
@@ -196,6 +207,7 @@ type ShareRequest struct {
 	Objects   []string `json:"objects"`
 	Password  string   `json:"password,omitempty"`
 	SendEmail bool     `json:"send_email,omitempty"`
+	VersionID string   `json:"version_id,omitempty"`
 }
 
 // ShareResolveResponseData is generated from api.ShareResolveResponseData.
@@ -407,9 +419,32 @@ type CreateAPIKeyResult struct {
 // FileTreeEntry is generated from service.FileTreeEntry.
 type FileTreeEntry struct {
 	FileType    string `json:"file_type,omitempty"`
+	ID          int64  `json:"id,omitempty"`
 	MD5Checksum string `json:"md5_checksum,omitempty"`
 	Name        string `json:"name,omitempty"`
 	Size        int64  `json:"size,omitempty"`
+}
+
+// FileVersionPage is generated from service.FileVersionPage.
+type FileVersionPage struct {
+	NextCursor string              `json:"next_cursor,omitempty"`
+	Versions   []FileVersionResult `json:"versions,omitempty"`
+}
+
+// FileVersionResult is generated from service.FileVersionResult.
+type FileVersionResult struct {
+	Checksum        string `json:"checksum,omitempty"`
+	Comment         string `json:"comment,omitempty"`
+	CreatedAt       string `json:"created_at,omitempty"`
+	CreatedBy       string `json:"created_by,omitempty"`
+	CreatedByEmail  string `json:"created_by_email,omitempty"`
+	FileID          string `json:"file_id,omitempty"`
+	ID              string `json:"id,omitempty"`
+	IsCurrent       bool   `json:"is_current,omitempty"`
+	MimeType        string `json:"mime_type,omitempty"`
+	Size            int64  `json:"size,omitempty"`
+	SourceVersionID string `json:"source_version_id,omitempty"`
+	VersionNumber   int64  `json:"version_number,omitempty"`
 }
 
 // FilesTree is generated from service.FilesTree.
@@ -421,9 +456,11 @@ type FilesTree struct {
 
 // QuickShareResult is generated from service.QuickShareResult.
 type QuickShareResult struct {
-	ExpiresAt    string `json:"expires_at,omitempty"`
-	SharingLink  string `json:"sharing_link,omitempty"`
-	SharingToken string `json:"sharing_token,omitempty"`
+	ExpiresAt           string `json:"expires_at,omitempty"`
+	PinnedVersionID     string `json:"pinned_version_id,omitempty"`
+	PinnedVersionNumber int64  `json:"pinned_version_number,omitempty"`
+	SharingLink         string `json:"sharing_link,omitempty"`
+	SharingToken        string `json:"sharing_token,omitempty"`
 }
 
 // ShareInfo is generated from service.ShareInfo.
@@ -435,13 +472,15 @@ type ShareInfo struct {
 
 // ShareResult is generated from service.ShareResult.
 type ShareResult struct {
-	Checksum     string `json:"checksum,omitempty"`
-	ExpiresAt    string `json:"expires_at,omitempty"`
-	File         string `json:"file,omitempty"`
-	SharedBy     string `json:"shared_by,omitempty"`
-	SharedFor    string `json:"shared_for,omitempty"`
-	SharingLink  string `json:"sharing_link,omitempty"`
-	SharingToken string `json:"sharing_token,omitempty"`
+	Checksum            string `json:"checksum,omitempty"`
+	ExpiresAt           string `json:"expires_at,omitempty"`
+	File                string `json:"file,omitempty"`
+	PinnedVersionID     string `json:"pinned_version_id,omitempty"`
+	PinnedVersionNumber int64  `json:"pinned_version_number,omitempty"`
+	SharedBy            string `json:"shared_by,omitempty"`
+	SharedFor           string `json:"shared_for,omitempty"`
+	SharingLink         string `json:"sharing_link,omitempty"`
+	SharingToken        string `json:"sharing_token,omitempty"`
 }
 
 // SharedFileInfo is generated from service.SharedFileInfo.

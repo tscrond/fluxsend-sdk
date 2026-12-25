@@ -27,9 +27,9 @@ sent in `X-API-Key`.
 
 ## Coverage
 
-- The generated API reference contains all 63 operations currently declared in
+- The generated API reference contains all 73 operations currently declared in
   the backend Swagger document.
-- The 63 operations comprise all 60 API-key-backed CLI operations and three
+- The 73 operations comprise all 70 API-key-backed CLI operations and three
   public sharing operations.
 - The three public sharing operations remain available in the generated
   reference for completeness.
@@ -58,5 +58,4 @@ go run ./internal/genref \
   -public-types-out types.go
 ```
 
-The generated reference currently contains 55 operations from API version
-1.8.8.
+The generated reference contains 73 operations from API version 1.8.8.
